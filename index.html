@@ -174,11 +174,11 @@ function tick(){
     remember(c,`ก้าวเข้าสู่ขั้น ${realmNames[c.level]} ด้วยการฝึกฝนของตนเอง`);
     log(`${c.name} บรรลุขั้น ${realmNames[c.level]}!`);
   }
+  // Village life: workers gradually gain experience and communities develop.
+  if(c.village && c.job && Math.random()<.12){c.energy=Math.min(100,c.energy+.4);if(Math.random()<.025)remember(c,`ทำงานเป็น${c.job}ใน${c.village}`);}
  });
  // Simple social bonds: nearby beings gradually become acquainted.
  for(let i=0;i<creatures.length;i++)for(let j=i+1;j<creatures.length;j++){const a=creatures[i],b=creatures[j];if(a.alive&&b.alive&&a.group.position.distanceTo(b.group.position)<1.1&&!a.friends.includes(b.name)&&Math.random()<.025){a.friends.push(b.name);b.friends.push(a.name);remember(a,`ได้รู้จัก ${b.name}`);remember(b,`ได้รู้จัก ${a.name}`);}}
- // Village life: workers gradually gain experience and communities develop.
-  if(c.village && c.job && Math.random()<.12){c.energy=Math.min(100,c.energy+.4);if(Math.random()<.025)remember(c,`ทำงานเป็น${c.job}ใน${c.village}`);}
   // Natural reproduction: adult pairs who know one another may start a new generation.
  const adults=creatures.filter(c=>c.alive&&c.age>=18);
  for(let i=0;i<adults.length;i++)for(let j=i+1;j<adults.length;j++){
