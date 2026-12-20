@@ -31,6 +31,13 @@ button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:7px}.row{
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#0b1220;z-index:5}
 @media(max-width:760px){#top{align-items:flex-start}#brand{font-size:11px}.stat{min-width:65px;padding:6px}#left{top:auto;bottom:55px;width:155px;max-height:42vh;overflow:auto;padding:8px}#right{top:auto;bottom:55px;right:8px;width:calc(100% - 175px);max-height:48vh;padding:9px}#hint{font-size:10px;bottom:7px}.stat strong{font-size:11px}}
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
 </head>
 <body>
 <div id="game"></div>
