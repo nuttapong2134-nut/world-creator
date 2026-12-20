@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WORLD CREATOR — Prototype 0.1</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:rgba(12,20,34,.92);--line:#314158;--gold:#e8c879;--muted:#aab7c8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef3fa;font:14px/1.45 system-ui,"Noto Sans Thai",sans-serif;overflow:hidden}
+#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px);box-shadow:0 8px 30px #0005}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;pointer-events:none}
+#brand{padding:10px 14px;pointer-events:auto}#brand b{color:var(--gold);letter-spacing:.08em}
+#stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.stat{padding:8px 11px;min-width:100px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:14px}
+#left{position:fixed;left:12px;top:88px;width:210px;padding:12px}
+#right{position:fixed;right:12px;top:88px;width:275px;padding:14px;max-height:calc(100vh - 110px);overflow:auto}
+h3{margin:0 0 10px;color:var(--gold);font-size:15px}p{margin:6px 0;color:var(--muted)}
+button{background:#26364d;border:1px solid #49617e;color:#f4f7fb;border-radius:8px;padding:9px 10px;cursor:pointer;font:inherit}
+button:hover{background:#344b68}button.primary{background:#80652f;border-color:#c39d4e;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:7px}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#creatureList{display:grid;gap:5px;margin-top:8px}.creature{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px}
+.creature.active{border-color:var(--gold);background:#4c4029}
+#details{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.bar{height:7px;background:#263448;border-radius:9px;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:#78b98a}
+.tag{display:inline-block;border:1px solid #52647b;border-radius:20px;padding:2px 7px;color:#d6e0eb;font-size:11px;margin:2px}
+#hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 13px;color:#d8e2ef;font-size:12px;white-space:nowrap}
+#toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:#15253a;border:1px solid #52647b;padding:9px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0b1220;z-index:5}
+@media(max-width:760px){#top{align-items:flex-start}#brand{font-size:11px}.stat{min-width:65px;padding:6px}#left{top:auto;bottom:55px;width:155px;max-height:42vh;overflow:auto;padding:8px}#right{top:auto;bottom:55px;right:8px;width:calc(100% - 175px);max-height:48vh;padding:9px}#hint{font-size:10px;bottom:7px}.stat strong{font-size:11px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="loading"><div>กำลังสร้างโลกใบแรก…</div></div>
+<div id="top">
+ <div id="brand" class="panel"><b>WORLD CREATOR</b><div style="color:#aab7c8;font-size:11px">กำเนิดโลกแห่งเซียน · Prototype 0.1</div></div>
+ <div id="stats">
+  <div class="panel stat"><small>อายุโลก</small><strong id="worldAge">วันที่ 1</strong></div>
+  <div class="panel stat"><small>ประชากร</small><strong id="population">0</strong></div>
+  <div class="panel stat"><small>ขนาดโลก</small><strong id="worldSize">1 × 1</strong></div>
+ </div>
+</div>
+<aside id="left" class="panel">
+ <h3>อำนาจผู้สร้าง</h3>
+ <div class="stack">
+  <button class="primary" id="spawn">＋ สร้างสิ่งมีชีวิต</button>
+  <button id="gift">✧ มอบพรแห่งปราณ</button>
+  <button id="expand">◎ ขยายโลก</button>
+  <button id="pause">Ⅱ หยุดเวลา</button>
+  <div class="row"><button id="slower">− ความเร็ว</button><button id="faster">＋ ความเร็ว</button></div>
+  <div class="row"><button id="save">บันทึก</button><button id="load">โหลด</button></div>
+ </div>
+ <p style="font-size:11px;margin-top:10px">เลือกสิ่งมีชีวิตเพื่อมอบพรและดูประวัติของมัน</p>
+ <h3 style="margin-top:12px">ประชากร</h3>
+ <div id="creatureList"></div>
+</aside>
+<aside id="right" class="panel">
+ <h3>สารบัญโลก</h3>
+ <p>คลิกสิ่งมีชีวิตบนพื้นโลก หรือเลือกรายชื่อเพื่อดูรายละเอียด</p>
+ <div id="details"><span class="tag">ยังไม่ได้เลือกสิ่งมีชีวิต</span></div>
+ <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">
+  <h3>บันทึกโลก</h3><div id="log" style="font-size:12px;color:#b9c7d8">โลกใบใหม่ถือกำเนิดขึ้นแล้ว</div>
+ </div>
+</aside>
+<div id="hint" class="panel">ลากเมาส์เพื่อหมุนโลก · ล้อเมาส์เพื่อซูม · คลิกสิ่งมีชีวิตเพื่อเลือก</div>
+<div id="toast"></div>
+<script type="module">
+const loading=document.querySelector('#loading');
+async function boot(){
+let THREE, OrbitControls;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  ({ OrbitControls } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'));
+} catch (err) {
+  loading.innerHTML = '<div style="max-width:320px;padding:22px;text-align:center;line-height:1.7"><b style="color:#e8c879">โหลดระบบ 3D ไม่สำเร็จ</b><br>กรุณาเปิดเกมผ่านเว็บไซต์ (HTTPS) และตรวจสอบอินเทอร์เน็ต จากนั้นรีเฟรชหน้าเว็บ<br><small style="color:#aab7c8">ไม่รองรับการเปิด index.html โดยตรงจาก ZIP</small></div>';
+  console.error(err);
+  return;
+}
+try {
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9ab7c7); scene.fog=new THREE.Fog(0x9ab7c7,28,75);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,180); camera.position.set(15,17,20);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; mount.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,0,0); controls.enableDamping=true; controls.maxPolarAngle=Math.PI*.48; controls.minDistance=7; controls.maxDistance=48;
+scene.add(new THREE.HemisphereLight(0xdceeff,0x53613c,2));
+const sun=new THREE.DirectionalLight(0xffedcf,2.2); sun.position.set(-10,20,12); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
+const world=new THREE.Group();scene.add(world);
+const groundMat=new THREE.MeshStandardMaterial({color:0x638b58,roughness:1});
+let worldRadius=9,worldDay=1,speed=1,paused=false,selected=null,creatures=[],objects=[];
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+const names=['อวิ๋นหลง','หลินเยว่','เฟิงอี้','ชิงหลาน','เทียนหมิง','ไป๋เหอ','มู่เฉิน','ซูเหยา','จื่อหาน','เยว่ซิน','เฉินเฟย','หลิงซี','หานอวี้','เซวียนจื่อ','อวี้หลิง'];
+const species=['มนุษย์แรกกำเนิด','ภูตพฤกษา','สัตว์วิญญาณ'];
+const memories=[];
+function terrainHeight(x,z){return Math.sin(x*.42)*.42+Math.cos(z*.36)*.35+Math.sin((x+z)*.25)*.22;}
+function makeTerrain(){
+ const geo=new THREE.PlaneGeometry(worldRadius*2,worldRadius*2,70,70);geo.rotateX(-Math.PI/2);
+ const p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,terrainHeight(x,z));}
+ geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,groundMat);mesh.receiveShadow=true;world.add(mesh);objects.push(mesh);
+ const water=new THREE.Mesh(new THREE.CircleGeometry(worldRadius*.27,64),new THREE.MeshStandardMaterial({color:0x4f9eb5,roughness:.25,metalness:.1,transparent:true,opacity:.85}));
+ water.rotation.x=-Math.PI/2;water.position.set(2,.05,-2);world.add(water);
+ const edge=new THREE.Mesh(new THREE.CylinderGeometry(worldRadius*1.42,worldRadius*1.42,.7,80,1,true),new THREE.MeshStandardMaterial({color:0x4e654b,side:THREE.DoubleSide}));edge.position.y=-.45;world.add(edge);
+}
+function tree(x,z,scale=1){
+ const y=terrainHeight(x,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09*scale,.14*scale,.8*scale,7),new THREE.MeshStandardMaterial({color:0x65452d}));
+ trunk.position.set(x,y+.4*scale,z);trunk.castShadow=true;world.add(trunk);
+ const crown=new THREE.Mesh(new THREE.ConeGeometry(.55*scale,1.45*scale,7),new THREE.MeshStandardMaterial({color:Math.random()>.5?0x315d3b:0x477448}));
+ crown.position.set(x,y+1.25*scale,z);crown.castShadow=true;world.add(crown);
+}
+function createEnvironment(){
+ makeTerrain();
+ for(let i=0;i<95;i++){let a=Math.random()*Math.PI*2,r=2+Math.random()*(worldRadius-2);let x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-2,z+2)>3)tree(x,z,.65+Math.random()*.65);}
+ for(let i=0;i<7;i++){let x=(Math.random()-.5)*worldRadius*1.3,z=(Math.random()-.5)*worldRadius*1.3;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.5),new THREE.MeshStandardMaterial({color:0x858b83,roughness:1}));rock.position.set(x,terrainHeight(x,z)+.25,z);rock.scale.y=.7;rock.castShadow=true;world.add(rock);}
+}
+function createCreature(kind){
+ const index=creatures.length;const name=names[index%names.length]+(index>=names.length?' '+(Math.floor(index/names.length)+1):'');
+ const group=new THREE.Group();const color=[0xd8b47b,0x77bd8b,0x8c9ee8][kind%3];
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshStandardMaterial({color,roughness:.7}));
+ body.scale.set(.78,1.15,.65);body.position.y=.48;body.castShadow=true;group.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.23,14,12),new THREE.MeshStandardMaterial({color:color,roughness:.65}));head.position.set(0,.95,.03);head.castShadow=true;group.add(head);
+ const eyeMat=new THREE.MeshStandardMaterial({color:0x17202a});
+ for(const x of [-.085,.085]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),eyeMat);eye.position.set(x,1,.22);group.add(eye);}
+ if(kind===1){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13,.4,5),new THREE.MeshStandardMaterial({color:0x4c9d5c}));leaf.position.set(0,1.25,0);group.add(leaf);}
+ if(kind===2){const earMat=new THREE.MeshStandardMaterial({color:0x687ac1});for(const x of [-.16,.16]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,5),earMat);ear.position.set(x,1.17,0);group.add(ear);}}
+ const a=Math.random()*Math.PI*2,r=Math.random()*worldRadius*.55;group.position.set(Math.cos(a)*r,terrainHeight(Math.cos(a)*r,Math.sin(a)*r),Math.sin(a)*r);world.add(group);
+ const c={id:'life-'+Date.now()+'-'+index,name,species:species[kind%3],kind,group,body,hunger:10+Math.random()*25,energy:70+Math.random()*30,qi:kind===2?8:0,age:0,level:0,goal:null,memories:[],friends:[],giftCount:0,alive:true};
+ creatures.push(c);remember(c,'ถือกำเนิดขึ้นบนโลก');log(`${name} (${c.species}) ถือกำเนิดขึ้น`);renderList();selectCreature(c);return c;
+}
+function remember(c,message){const entry={day:worldDay,text:message};c.memories.unshift(entry);c.memories=c.memories.slice(0,8);}
+function log(t){const el=document.querySelector('#log');el.innerHTML=`<div>วันที่ ${worldDay}: ${t}</div>`+el.innerHTML;el.innerHTML=el.innerHTML.split('</div>').slice(0,5).join('</div>')+'</div>';}
+function selectCreature(c){selected=c;renderList();renderDetails();}
+function renderList(){const el=document.querySelector('#creatureList');el.innerHTML='';creatures.filter(c=>c.alive).forEach(c=>{const b=document.createElement('button');b.className='creature'+(selected===c?' active':'');b.innerHTML=`<span>${c.name}</span><small>${c.species}</small>`;b.onclick=()=>selectCreature(c);el.appendChild(b);});document.querySelector('#population').textContent=creatures.filter(c=>c.alive).length;}
+function bar(label,val){return `<div style="display:flex;justify-content:space-between"><span>${label}</span><b>${Math.round(val)}%</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,val))}%"></i></div>`;}
+function renderDetails(){
+ const el=document.querySelector('#details');if(!selected){el.innerHTML='<span class="tag">ยังไม่ได้เลือกสิ่งมีชีวิต</span>';return;}
+ const c=selected;el.innerHTML=`<h3 style="margin-bottom:3px">${c.name}</h3><span class="tag">${c.species}</span><span class="tag">${['สามัญ','ผู้สัมผัสปราณ','ผู้ฝึกปราณ','ผู้สร้างรากฐาน'][Math.min(c.level,3)]}</span>
+ <p>อายุ: ${Math.floor(c.age)} วัน · พลังปราณ: ${Math.floor(c.qi)}</p>${bar('พลังงาน',c.energy)}${bar('ความอิ่ม',100-c.hunger)}
+ <p><b>ความสัมพันธ์</b></p><div>${c.friends.length?c.friends.map(n=>`<span class="tag">${n}</span>`).join(''):'ยังไม่มีมิตรสหาย'}</div>
+ <p style="margin-top:10px"><b>ความทรงจำ</b></p>${c.memories.map(m=>`<div style="font-size:11px;color:#b9c7d8;margin:5px 0">วันที่ ${m.day} — ${m.text}</div>`).join('')||'ยังไม่มีความทรงจำ'}`;
+}
+function tick(){
+ worldDay+=1;creatures.filter(c=>c.alive).forEach(c=>{
+  c.age+=1;c.hunger=Math.min(100,c.hunger+2.2);c.energy=Math.max(0,c.energy-.7);
+  if(!c.goal||c.group.position.distanceTo(c.goal)<.35){const a=Math.random()*Math.PI*2,r=Math.random()*worldRadius*.85;c.goal=new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r);}
+  const pos=c.group.position,dir=c.goal.clone().sub(pos);dir.y=0;if(dir.length()>.08){dir.normalize();pos.addScaledVector(dir,.035);c.group.rotation.y=Math.atan2(dir.x,dir.z);}
+  pos.y=terrainHeight(pos.x,pos.z);c.group.position.y=pos.y;
+  if(c.hunger>75&&Math.random()<.2){c.hunger=Math.max(15,c.hunger-24);c.energy=Math.min(100,c.energy+8);remember(c,'ออกหาอาหารและฟื้นฟูพลังงาน');}
+  if(c.energy<18&&Math.random()<.2){c.energy=55;remember(c,'พักผ่อนเพื่อฟื้นกำลัง');}
+  if(c.age%15===0&&Math.random()<.25){remember(c,'ได้เรียนรู้บางสิ่งจากโลกใบนี้');}
+  if(c.qi>=25&&c.level===0){c.level=1;remember(c,'สัมผัสพลังปราณเป็นครั้งแรก');log(`${c.name} เริ่มสัมผัสพลังปราณ`);}
+  if(c.qi>=60&&c.level===1){c.level=2;remember(c,'ก้าวเข้าสู่เส้นทางผู้ฝึกปราณ');log(`${c.name} กลายเป็นผู้ฝึกปราณ`);}
+ });
+ // Simple social bonds: nearby beings gradually become acquainted.
+ for(let i=0;i<creatures.length;i++)for(let j=i+1;j<creatures.length;j++){const a=creatures[i],b=creatures[j];if(a.alive&&b.alive&&a.group.position.distanceTo(b.group.position)<1.1&&!a.friends.includes(b.name)&&Math.random()<.025){a.friends.push(b.name);b.friends.push(a.name);remember(a,`ได้รู้จัก ${b.name}`);remember(b,`ได้รู้จัก ${a.name}`);}}
+ if(selected)renderDetails();document.querySelector('#worldAge').textContent='วันที่ '+worldDay;
+}
+function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800);}
+document.querySelector('#spawn').onclick=()=>{createCreature(Math.floor(Math.random()*3));toast('กำเนิดชีวิตใหม่แล้ว');};
+document.querySelector('#gift').onclick=()=>{if(!selected){toast('กรุณาเลือกสิ่งมีชีวิตก่อน');return;}selected.qi+=30;selected.giftCount++;selected.energy=Math.min(100,selected.energy+15);remember(selected,'ได้รับพรแห่งปราณจากผู้สร้าง');log(`${selected.name} ได้รับพรแห่งปราณ`);renderDetails();toast(`มอบพรให้ ${selected.name} แล้ว`);};
+document.querySelector('#expand').onclick=()=>{worldRadius+=3;document.querySelector('#worldSize').textContent=`${Math.round(worldRadius/9)} × ${Math.round(worldRadius/9)}`;toast('ขยายขอบเขตโลกแล้ว — รุ่นทดลองขยายพื้นที่จำลอง');};
+document.querySelector('#pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ เดินเวลา':'Ⅱ หยุดเวลา';};
+document.querySelector('#faster').onclick=()=>{speed=Math.min(4,speed*2);toast('ความเร็วเวลา ×'+speed);};
+document.querySelector('#slower').onclick=()=>{speed=Math.max(.25,speed/2);toast('ความเร็วเวลา ×'+speed);};
+function save(){const data={worldDay,worldRadius,creatures:creatures.map(c=>({name:c.name,kind:c.kind,x:c.group.position.x,z:c.group.position.z,hunger:c.hunger,energy:c.energy,qi:c.qi,age:c.age,level:c.level,memories:c.memories,friends:c.friends,giftCount:c.giftCount}))};localStorage.setItem('worldCreatorSave',JSON.stringify(data));toast('บันทึกโลกไว้ในเบราว์เซอร์แล้ว');}
+document.querySelector('#save').onclick=save;
+document.querySelector('#load').onclick=()=>{const raw=localStorage.getItem('worldCreatorSave');if(!raw){toast('ยังไม่มีข้อมูลบันทึก');return;}const d=JSON.parse(raw);world.clear();creatures=[];worldDay=d.worldDay;worldRadius=d.worldRadius;createEnvironment();d.creatures.forEach(x=>{const c=createCreature(x.kind);c.name=x.name;c.group.position.set(x.x,terrainHeight(x.x,x.z),x.z);Object.assign(c,{hunger:x.hunger,energy:x.energy,qi:x.qi,age:x.age,level:x.level,memories:x.memories||[],friends:x.friends||[],giftCount:x.giftCount||0});});document.querySelector('#worldAge').textContent='วันที่ '+worldDay;document.querySelector('#worldSize').textContent=`${Math.round(worldRadius/9)} × ${Math.round(worldRadius/9)}`;toast('โหลดโลกสำเร็จ');};
+renderer.domElement.addEventListener('pointerdown',e=>{pointer.x=(e.clientX/innerWidth)*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const targets=[];creatures.forEach(c=>c.group.traverse(o=>{if(o.isMesh){o.userData.creature=c;targets.push(o);}}));const hit=raycaster.intersectObjects(targets);if(hit.length)selectCreature(hit[0].object.userData.creature);});
+createEnvironment();createCreature(0);createCreature(1);createCreature(2);
+document.querySelector('#loading').style.display='none';
+let last=performance.now(),acc=0;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;controls.update();if(!paused){acc+=dt*speed;if(acc>.9){tick();acc=0;}}renderer.render(scene,camera);}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+} catch (err) {
+  loading.innerHTML = '<div style="max-width:320px;padding:22px;text-align:center;line-height:1.7"><b style="color:#e8c879">เกิดข้อผิดพลาดขณะสร้างโลก</b><br>ลองรีเฟรชหน้าเว็บ หรือลดแท็บอื่นที่เปิดอยู่ในเบราว์เซอร์</div>';
+  console.error(err);
+}
+}
+boot();
+</script>
+</body></html>
