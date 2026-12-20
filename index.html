@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WORLD CREATOR — Prototype 0.4</title>
+<title>WORLD CREATOR — Prototype 0.5</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:rgba(12,20,34,.92);--line:#314158;--gold:#e8c879;--muted:#aab7c8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef3fa;font:14px/1.45 system-ui,"Noto Sans Thai",sans-serif;overflow:hidden}
@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:7px}.row{
 <div id="game"></div>
 <div id="loading"><div>กำลังสร้างโลกใบแรก…</div></div>
 <div id="top">
- <div id="brand" class="panel"><b>WORLD CREATOR</b><div style="color:#aab7c8;font-size:11px">กำเนิดโลกแห่งเซียน · Prototype 0.4</div></div>
+ <div id="brand" class="panel"><b>WORLD CREATOR</b><div style="color:#aab7c8;font-size:11px">กำเนิดโลกแห่งเซียน · Prototype 0.5</div></div>
  <div id="stats">
   <div class="panel stat"><small>อายุโลก</small><strong id="worldAge">วันที่ 1</strong></div>
   <div class="panel stat"><small>ประชากร</small><strong id="population">0</strong></div>
@@ -68,6 +68,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:7px}.row{
  <h3>สารบัญโลก</h3>
  <p>คลิกสิ่งมีชีวิตบนพื้นโลก หรือเลือกรายชื่อเพื่อดูรายละเอียด</p>
  <div id="details"><span class="tag">ยังไม่ได้เลือกสิ่งมีชีวิต</span></div>
+  <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><h3>คลังทรัพยากร</h3><div id="resources" style="font-size:12px;color:#d5e0ed"></div><div class="row" style="margin-top:7px"><button id="trade">⇄ แลกเปลี่ยนสินค้า</button><button id="grant">＋ มอบเสบียง</button></div></div>
   <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><h3>สำนักและอารยธรรม</h3><div id="society" style="font-size:12px;color:#b9c7d8">ยังไม่มีสำนัก</div></div>
  <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">
   <h3>บันทึกโลก</h3><div id="log" style="font-size:12px;color:#b9c7d8">โลกใบใหม่ถือกำเนิดขึ้นแล้ว</div>
@@ -104,6 +105,8 @@ const names=['อวิ๋นหลง','หลินเยว่','เฟิง
 const species=['มนุษย์แรกกำเนิด','ภูตพฤกษา','สัตว์วิญญาณ'];
 const memories=[];
 const sects=[]; const worldHistory=[]; const villages=[]; let nextLifeId=1;
+const resources={food:30,wood:20,stone:12,herbs:8,coin:15};
+function renderResources(){const el=document.querySelector('#resources');if(!el)return;el.innerHTML=`🍚 อาหาร: <b>${Math.floor(resources.food)}</b>　🪵 ไม้: <b>${Math.floor(resources.wood)}</b><br>🪨 หิน: <b>${Math.floor(resources.stone)}</b>　🌿 สมุนไพร: <b>${Math.floor(resources.herbs)}</b><br>🪙 เหรียญ: <b>${Math.floor(resources.coin)}</b>`;}
 function terrainHeight(x,z){return Math.sin(x*.42)*.42+Math.cos(z*.36)*.35+Math.sin((x+z)*.25)*.22;}
 function makeTerrain(){
  const geo=new THREE.PlaneGeometry(worldRadius*2,worldRadius*2,70,70);geo.rotateX(-Math.PI/2);
@@ -189,9 +192,21 @@ function tick(){
    baby.qi=Math.max(0,Math.round((a.qi+b.qi)*.08));remember(baby,`ถือกำเนิดจาก ${a.name} และ ${b.name}`);remember(a,`มีทายาทชื่อ ${baby.name}`);remember(b,`มีทายาทชื่อ ${baby.name}`);worldHistory.unshift(`วันที่ ${worldDay}: ${baby.name} เกิดจาก ${a.name} และ ${b.name}`);log(`${baby.name} รุ่นที่ ${baby.generation} ถือกำเนิด`);
   }
  }
+ // Community economy: occupations produce shared village resources; population consumes food.
+ const livingNow=creatures.filter(c=>c.alive);
+ if(worldDay%3===0){
+  const workers=livingNow.filter(c=>c.village&&c.job);
+  workers.forEach(c=>{
+   const gain=c.job==='เกษตรกร'?{food:3}:c.job==='ช่างไม้'?{wood:2}:c.job==='ช่างตีเหล็ก'?{coin:2,stone:1}:c.job==='หมอยา'||c.job==='ผู้รวบรวมสมุนไพร'?{herbs:2}:c.job==='นักปราชญ์'?{coin:1,herbs:1}:c.job==='ผู้พิทักษ์'?{coin:1,stone:1}:{};
+   Object.entries(gain).forEach(([k,v])=>resources[k]+=v);
+  });
+  const foodNeed=livingNow.length*.35;resources.food=Math.max(0,resources.food-foodNeed);
+  if(workers.length&&Math.random()<.18){const c=workers[Math.floor(Math.random()*workers.length)];remember(c,`ร่วมผลิตทรัพยากรให้ชุมชน${c.village}`);}
+ }
+ if(worldDay%10===0&&villages.length>=2){resources.coin+=2;resources.food=Math.max(0,resources.food-1);addHistory('พ่อค้าจากต่างหมู่บ้านนำสินค้าออกแลกเปลี่ยนกัน');}
  // Sects slowly attract nearby talented beings and develop a shared legacy.
  sects.forEach(sec=>{const members=creatures.filter(c=>c.alive&&c.sect===sec.name);sec.members=members.map(c=>c.name);if(members.length>=3&&worldDay%30===0){sec.rank=Math.min(5,(sec.rank||1)+1);worldHistory.unshift(`วันที่ ${worldDay}: สำนัก${sec.name} เติบโตเป็นระดับ ${sec.rank}`);}});
- if(selected)renderDetails();renderSociety();document.querySelector('#worldAge').textContent='วันที่ '+worldDay;
+ if(selected)renderDetails();renderSociety();renderResources();document.querySelector('#worldAge').textContent='วันที่ '+worldDay;
 }
 function renderSociety(){const el=document.querySelector('#society');if(!el)return;const living=creatures.filter(c=>c.alive);const tribes=[...new Set(living.map(c=>c.tribe).filter(x=>x!=='ผู้ไร้เผ่า'))];el.innerHTML=`<p>ตระกูล/เผ่าที่เกิดขึ้น: ${tribes.length?tribes.join('、'):'ยังไม่มี'}</p><p>จำนวนสำนัก: ${sects.length}</p><p>จำนวนหมู่บ้าน: ${villages.length}</p>`+(villages.map(v=>`<div class="tag">หมู่บ้าน${v.name} · ${living.filter(c=>c.village===v.name).length} คน · บ้าน ${v.houses}</div>`).join('')||'ยังไม่มีหมู่บ้าน')+(sects.map(x=>`<div class="tag">สำนัก${x.name} · ระดับ ${x.rank||1} · ${living.filter(c=>c.sect===x.name).length} คน</div>`).join('')||'');}
 function addHistory(t){worldHistory.unshift(`วันที่ ${worldDay}: ${t}`);worldHistory.splice(80);log(t);}
@@ -205,16 +220,18 @@ document.querySelector('#disciple').onclick=()=>{if(!selected){toast('เลื�
 function buildHouse(x,z){const y=terrainHeight(x,z);const base=new THREE.Mesh(new THREE.BoxGeometry(1.25,.75,1),new THREE.MeshStandardMaterial({color:0x9a7953}));base.position.set(x,y+.38,z);base.castShadow=true;world.add(base);const roof=new THREE.Mesh(new THREE.ConeGeometry(.95,.75,4),new THREE.MeshStandardMaterial({color:0x70463b}));roof.position.set(x,y+1.08,z);roof.rotation.y=Math.PI/4;roof.castShadow=true;world.add(roof);}
 document.querySelector('#village').onclick=()=>{if(!selected){toast('เลือกผู้ก่อตั้งหมู่บ้านก่อน');return;}if(villages.length>=5){toast('โลกทดลองสร้างหมู่บ้านได้สูงสุด 5 แห่ง');return;}const name=prompt('ตั้งชื่อหมู่บ้าน:','หมู่บ้าน'+(villages.length+1));if(!name)return;const clean=name.trim().slice(0,20);if(!clean||villages.some(v=>v.name===clean)){toast('ชื่อหมู่บ้านไม่ถูกต้องหรือซ้ำ');return;}const x=selected.group.position.x,z=selected.group.position.z;const v={name:clean,founder:selected.name,houses:3,created:worldDay};villages.push(v);selected.village=clean;for(let i=0;i<3;i++)buildHouse(x+(i-1)*1.8,z+1.8);remember(selected,`ก่อตั้ง${clean}`);addHistory(`${selected.name} ก่อตั้งหมู่บ้าน${clean}`);renderSociety();renderDetails();toast('สร้างหมู่บ้านและบ้าน 3 หลังแล้ว');};
 document.querySelector('#job').onclick=()=>{if(!selected){toast('เลือกสิ่งมีชีวิตก่อน');return;}const jobs=['เกษตรกร','ช่างไม้','ช่างตีเหล็ก','หมอยา','ผู้รวบรวมสมุนไพร','ผู้พิทักษ์','นักปราชญ์'];const menu=jobs.map((j,i)=>`${i+1}. ${j}`).join('\n');const n=prompt(`เลือกอาชีพ:\n${menu}\nพิมพ์หมายเลข`);const k=Number(n);if(!Number.isInteger(k)||k<1||k>jobs.length)return;selected.job=jobs[k-1];remember(selected,`เริ่มประกอบอาชีพ${selected.job}`);addHistory(`${selected.name} เริ่มเป็น${selected.job}`);renderDetails();toast('กำหนดอาชีพแล้ว');}
+document.querySelector('#grant').onclick=()=>{resources.food+=20;resources.wood+=10;resources.stone+=5;resources.herbs+=3;resources.coin+=5;renderResources();addHistory('ผู้สร้างมอบเสบียงเริ่มต้นให้แก่ชุมชน');toast('เติมเสบียงให้โลกแล้ว');};
+document.querySelector('#trade').onclick=()=>{const menu='เลือกแลกเปลี่ยนสินค้า\n1. อาหาร 5 หน่วย → ไม้ 3 หน่วย\n2. ไม้ 5 หน่วย → หิน 3 หน่วย\n3. สมุนไพร 3 หน่วย → เหรียญ 5 เหรียญ\n4. เหรียญ 4 เหรียญ → อาหาร 8 หน่วย';const n=Number(prompt(menu+'\nพิมพ์หมายเลข 1-4'));const deals={1:['food',5,'wood',3],2:['wood',5,'stone',3],3:['herbs',3,'coin',5],4:['coin',4,'food',8]};const d=deals[n];if(!d)return;if(resources[d[0]]<d[1]){toast('ทรัพยากรไม่เพียงพอ');return;}resources[d[0]]-=d[1];resources[d[2]]+=d[3];renderResources();addHistory(`มีการแลกเปลี่ยน ${d[1]} ${d[0]} เป็น ${d[3]} ${d[2]}`);toast('แลกเปลี่ยนสำเร็จ');};
 document.querySelector('#chronicle').onclick=()=>{const recent=worldHistory.slice(0,18);alert('ประวัติศาสตร์โลก\n\n'+(recent.length?recent.join('\n'):'โลกยังไม่มีเหตุการณ์สำคัญ'));};
 document.querySelector('#expand').onclick=()=>{worldRadius+=3;document.querySelector('#worldSize').textContent=`${Math.round(worldRadius/9)} × ${Math.round(worldRadius/9)}`;toast('ขยายขอบเขตโลกแล้ว — รุ่นทดลองขยายพื้นที่จำลอง');};
 document.querySelector('#pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ เดินเวลา':'Ⅱ หยุดเวลา';};
 document.querySelector('#faster').onclick=()=>{speed=Math.min(4,speed*2);toast('ความเร็วเวลา ×'+speed);};
 document.querySelector('#slower').onclick=()=>{speed=Math.max(.25,speed/2);toast('ความเร็วเวลา ×'+speed);};
-function save(){const data={worldDay,worldRadius,creatures:creatures.map(c=>({name:c.name,kind:c.kind,x:c.group.position.x,z:c.group.position.z,hunger:c.hunger,energy:c.energy,qi:c.qi,age:c.age,level:c.level,memories:c.memories,friends:c.friends,giftCount:c.giftCount,techniques:c.techniques||[],artifacts:c.artifacts||[],gender:c.gender,parents:c.parents||[],lineage:c.lineage,tribe:c.tribe,sect:c.sect,master:c.master,disciples:c.disciples||[],generation:c.generation,job:c.job||null,village:c.village||null})),sects,villages,worldHistory,nextLifeId};localStorage.setItem('worldCreatorSave',JSON.stringify(data));toast('บันทึกโลกไว้ในเบราว์เซอร์แล้ว');}
+function save(){const data={worldDay,worldRadius,creatures:creatures.map(c=>({name:c.name,kind:c.kind,x:c.group.position.x,z:c.group.position.z,hunger:c.hunger,energy:c.energy,qi:c.qi,age:c.age,level:c.level,memories:c.memories,friends:c.friends,giftCount:c.giftCount,techniques:c.techniques||[],artifacts:c.artifacts||[],gender:c.gender,parents:c.parents||[],lineage:c.lineage,tribe:c.tribe,sect:c.sect,master:c.master,disciples:c.disciples||[],generation:c.generation,job:c.job||null,village:c.village||null})),sects,villages,worldHistory,nextLifeId,resources};localStorage.setItem('worldCreatorSave',JSON.stringify(data));toast('บันทึกโลกไว้ในเบราว์เซอร์แล้ว');}
 document.querySelector('#save').onclick=save;
-document.querySelector('#load').onclick=()=>{const raw=localStorage.getItem('worldCreatorSave');if(!raw){toast('ยังไม่มีข้อมูลบันทึก');return;}const d=JSON.parse(raw);world.clear();creatures=[];worldDay=d.worldDay;worldRadius=d.worldRadius;createEnvironment();d.creatures.forEach(x=>{const c=createCreature(x.kind);c.name=x.name;c.group.position.set(x.x,terrainHeight(x.x,x.z),x.z);Object.assign(c,{hunger:x.hunger,energy:x.energy,qi:x.qi,age:x.age,level:x.level,memories:x.memories||[],friends:x.friends||[],giftCount:x.giftCount||0,techniques:x.techniques||[],artifacts:x.artifacts||[],gender:x.gender||'ชาย',parents:x.parents||[],lineage:x.lineage||x.name,tribe:x.tribe||'ผู้ไร้เผ่า',sect:x.sect||null,master:x.master||null,disciples:x.disciples||[],generation:x.generation||1,job:x.job||null,village:x.village||null});});sects.splice(0,sects.length,...(d.sects||[]));villages.splice(0,villages.length,...(d.villages||[]));worldHistory.splice(0,worldHistory.length,...(d.worldHistory||[]));nextLifeId=d.nextLifeId||creatures.length+1;renderSociety();document.querySelector('#worldAge').textContent='วันที่ '+worldDay;document.querySelector('#worldSize').textContent=`${Math.round(worldRadius/9)} × ${Math.round(worldRadius/9)}`;toast('โหลดโลกสำเร็จ');};
+document.querySelector('#load').onclick=()=>{const raw=localStorage.getItem('worldCreatorSave');if(!raw){toast('ยังไม่มีข้อมูลบันทึก');return;}const d=JSON.parse(raw);world.clear();creatures=[];worldDay=d.worldDay;worldRadius=d.worldRadius;createEnvironment();d.creatures.forEach(x=>{const c=createCreature(x.kind);c.name=x.name;c.group.position.set(x.x,terrainHeight(x.x,x.z),x.z);Object.assign(c,{hunger:x.hunger,energy:x.energy,qi:x.qi,age:x.age,level:x.level,memories:x.memories||[],friends:x.friends||[],giftCount:x.giftCount||0,techniques:x.techniques||[],artifacts:x.artifacts||[],gender:x.gender||'ชาย',parents:x.parents||[],lineage:x.lineage||x.name,tribe:x.tribe||'ผู้ไร้เผ่า',sect:x.sect||null,master:x.master||null,disciples:x.disciples||[],generation:x.generation||1,job:x.job||null,village:x.village||null});});sects.splice(0,sects.length,...(d.sects||[]));villages.splice(0,villages.length,...(d.villages||[]));worldHistory.splice(0,worldHistory.length,...(d.worldHistory||[]));Object.assign(resources,d.resources||{});nextLifeId=d.nextLifeId||creatures.length+1;renderSociety();renderResources();document.querySelector('#worldAge').textContent='วันที่ '+worldDay;document.querySelector('#worldSize').textContent=`${Math.round(worldRadius/9)} × ${Math.round(worldRadius/9)}`;toast('โหลดโลกสำเร็จ');};
 renderer.domElement.addEventListener('pointerdown',e=>{pointer.x=(e.clientX/innerWidth)*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const targets=[];creatures.forEach(c=>c.group.traverse(o=>{if(o.isMesh){o.userData.creature=c;targets.push(o);}}));const hit=raycaster.intersectObjects(targets);if(hit.length)selectCreature(hit[0].object.userData.creature);});
-createEnvironment();createCreature(0);createCreature(1);createCreature(2);renderSociety();
+createEnvironment();createCreature(0);createCreature(1);createCreature(2);renderSociety();renderResources();
 document.querySelector('#loading').style.display='none';
 let last=performance.now(),acc=0;
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;controls.update();if(!paused){acc+=dt*speed;if(acc>.9){tick();acc=0;}}renderer.render(scene,camera);}
