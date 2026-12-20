@@ -69,12 +69,13 @@ button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:7px}.row{
 </aside>
 <div id="hint" class="panel">ลากเมาส์เพื่อหมุนโลก · ล้อเมาส์เพื่อซูม · คลิกสิ่งมีชีวิตเพื่อเลือก</div>
 <div id="toast"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 const loading=document.querySelector('#loading');
 async function boot(){
 let THREE, OrbitControls;
 try {
-  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  THREE = await import('three');
   ({ OrbitControls } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'));
 } catch (err) {
   loading.innerHTML = '<div style="max-width:320px;padding:22px;text-align:center;line-height:1.7"><b style="color:#e8c879">โหลดระบบ 3D ไม่สำเร็จ</b><br>กรุณาเปิดเกมผ่านเว็บไซต์ (HTTPS) และตรวจสอบอินเทอร์เน็ต จากนั้นรีเฟรชหน้าเว็บ<br><small style="color:#aab7c8">ไม่รองรับการเปิด index.html โดยตรงจาก ZIP</small></div>';
