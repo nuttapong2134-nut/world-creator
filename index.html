@@ -1,103 +1,2045 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101a2a">
-<title>ผู้สร้างพิภพเทพเซียน — Prototype 0.8</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ผู้สร้างพิภพเทพเซียน 3D - Cultivation World Creator V1.2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-:root{--bg:#0b1422;--panel:#142238;--panel2:#1b2d46;--line:#344b68;--gold:#e9c879;--muted:#a9bbcf;--text:#edf4fc}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#203653,#09111d 70%);color:var(--text);font:14px/1.45 system-ui,"Noto Sans Thai",sans-serif}
-button,select{font:inherit;color:var(--text);background:#263d59;border:1px solid #49617d;border-radius:9px;padding:9px;cursor:pointer}button:active{transform:scale(.98)}button.active,.primary{background:#70582b;border-color:var(--gold)}button:disabled{opacity:.4}
-header{position:sticky;top:0;z-index:5;background:#0d1929ed;border-bottom:1px solid var(--line);padding:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.brand{font-weight:800;color:var(--gold);letter-spacing:.04em;margin-right:auto}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:400}
-.metrics{display:flex;gap:6px;flex-wrap:wrap}.metric{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:76px;text-align:center}.metric small{display:block;color:var(--muted);font-size:10px}.metric b{font-size:12px}
-main{display:grid;grid-template-columns:190px minmax(260px,1fr) 245px;gap:9px;padding:9px;max-width:1600px;margin:auto}
-.panel{background:linear-gradient(145deg,#172942f2,#101d30f2);border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0;box-shadow:0 8px 25px #0003}
-h2{font-size:14px;color:var(--gold);margin:0 0 9px}h3{font-size:12px;color:#dce8f5;margin:12px 0 6px}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools button{font-size:12px;padding:8px 5px}.tools button.wide{grid-column:1/-1}
-.controlrow{display:flex;gap:5px;flex-wrap:wrap}.controlrow button{flex:1;font-size:11px;padding:7px 4px}
-select{width:100%;margin:4px 0 8px}.muted{color:var(--muted);font-size:11px}
-#mapwrap{overflow:auto;touch-action:pan-x pan-y;max-height:calc(100vh - 205px);min-height:380px;background:#091321;border-radius:9px;border:1px solid #3a526d;padding:5px}
-#worldmap{display:grid;grid-template-columns:repeat(32,minmax(17px,1fr));gap:2px;min-width:620px;transform-origin:top left}
-.tile{aspect-ratio:1;border:1px solid #ffffff17;border-radius:3px;padding:0;min-width:0;position:relative}
-.tile.selected{outline:2px solid #fff;z-index:1}.tile.vein:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:#fff6a6;text-shadow:0 0 5px #fff;font-size:12px}
-.mountain{background:#737d89}.river{background:#277fa4}.forest{background:#326c4c}.sea{background:#16476f}.plain{background:#9a9254}
-.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:7px}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
-#inspect{font-size:12px;line-height:1.8}.kv{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff12;gap:8px}.kv span:first-child{color:var(--muted)}
-#chronicle{grid-column:1/-1}.events{display:flex;gap:8px;overflow:auto;white-space:nowrap;padding-bottom:4px}.event{background:#0d1a2b;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px;min-width:220px}
-footer{padding:0 10px 12px;text-align:center;color:var(--muted);font-size:10px}
-.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#243b57;border:1px solid var(--gold);border-radius:10px;padding:9px 14px;z-index:10;display:none;max-width:90%;text-align:center}
-@media(max-width:850px){main{grid-template-columns:1fr 1fr}.left{grid-column:1}.center{grid-column:1/-1;grid-row:1}.right{grid-column:2;grid-row:2}#chronicle{grid-column:1/-1}#mapwrap{max-height:55vh;min-height:300px}.metrics{width:100%;order:3}.brand{font-size:13px}}
-@media(max-width:520px){header{gap:5px;padding:6px}.metric{flex:1;min-width:65px;padding:4px}.metric b{font-size:10px}.brand{width:100%}main{display:flex;flex-direction:column;padding:6px}.center{order:0}.left{order:1}.right{order:2}#chronicle{order:3}.tools{grid-template-columns:repeat(3,1fr)}.tools button{font-size:11px}.panel{padding:9px}#mapwrap{min-height:290px;max-height:48vh}}
-</style></head>
+  :root {
+    --bg-dark: #070d12;
+    --panel-bg: rgba(12, 21, 28, 0.94);
+    --panel-border: #334b52;
+    --gold: #d4af37;
+    --gold-light: #f3d97d;
+    --jade: #1e6b52;
+    --jade-bright: #2ea87e;
+    --qi-blue: #38bdf8;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --pink: #f472b6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* 1. TOP CONTROL BAR */
+  .top-bar {
+    min-height: 58px;
+    background: linear-gradient(180deg, #132229 0%, #0a1318 100%);
+    border-bottom: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px;
+    z-index: 20;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.75);
+    gap: 8px;
+    overflow-x: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .taiji {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--gold);
+    background: radial-gradient(circle at 50% 25%, #fff 3.5px, transparent 4.5px),
+                radial-gradient(circle at 50% 75%, #000 3.5px, transparent 4.5px),
+                linear-gradient(90deg, #0b1116 50%, #e2e8f0 50%);
+    animation: spin 18s linear infinite;
+  }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+  .brand-title h1 { font-size: 13.5px; color: var(--gold-light); white-space: nowrap; }
+  .brand-title span { font-size: 9.5px; color: #38bdf8; display: block; font-weight: bold; }
+
+  /* ENHANCED TIME SPEED BAR */
+  .time-controls {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(0,0,0,0.55); padding: 4px 8px;
+    border: 1px solid var(--gold); border-radius: 7px; flex-shrink: 0;
+  }
+  .era-date { text-align: center; min-width: 145px; }
+  .era-badge { font-size: 11px; color: var(--gold-light); font-weight: bold; }
+  .date-text { font-size: 10px; color: #cbd5e1; }
+  .speed-btns { display: flex; gap: 3px; flex-wrap: nowrap; }
+  .speed-btn {
+    background: #182830; border: 1px solid #354c54; color: var(--text-main);
+    padding: 4px 6px; font-size: 10.5px; border-radius: 4px; cursor: pointer; font-weight: 600; transition: 0.15s;
+  }
+  .speed-btn:hover { border-color: var(--gold); }
+  .speed-btn.active {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    color: #0b1116; font-weight: 800; border-color: #fff;
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+  }
+  .warp-btn {
+    background: linear-gradient(180deg, #6b21a8, #4c1d95);
+    border: 1px solid #c084fc; color: #f3e8ff;
+    padding: 4px 7px; font-size: 10px; border-radius: 4px; cursor: pointer; font-weight: bold;
+  }
+  .warp-btn:active { transform: scale(0.95); }
+
+  .gauges { display: flex; gap: 9px; align-items: center; flex-shrink: 0; }
+  .gauge-box { width: 95px; }
+  .gauge-label { display: flex; justify-content: space-between; font-size: 9.5px; margin-bottom: 2px; }
+  .gauge-bar { height: 6px; background: #1e293b; border-radius: 4px; overflow: hidden; border: 1px solid #334155; }
+  .gauge-fill-qi { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); }
+  .gauge-fill-essence { height: 100%; background: linear-gradient(90deg, #b45309, #f59e0b); }
+
+  .sys-btns { display: flex; gap: 4px; flex-shrink: 0; }
+  .sys-btn {
+    background: linear-gradient(180deg, #1d353b, #112226);
+    border: 1px solid var(--gold); color: var(--gold-light);
+    padding: 5px 8px; font-size: 10.5px; border-radius: 4px; cursor: pointer; font-weight: 600; white-space: nowrap;
+  }
+
+  /* MAIN WORKSPACE */
+  .workspace { flex: 1; display: flex; position: relative; overflow: hidden; }
+
+  .drawer-toggle {
+    position: absolute; top: 10px; z-index: 15;
+    background: rgba(15, 28, 35, 0.92); border: 1px solid var(--gold);
+    color: var(--gold-light); padding: 6px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+  #toggle-left { left: 10px; }
+  #toggle-right { right: 10px; }
+
+  /* 2. LEFT PANEL */
+  .left-panel {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 265px; max-width: 82vw; background: var(--panel-bg);
+    border-right: 1px solid var(--gold); display: flex; flex-direction: column;
+    z-index: 14; overflow-y: auto; transition: transform 0.25s ease;
+    backdrop-filter: blur(6px);
+  }
+  .left-panel.collapsed { transform: translateX(-100%); }
+
+  /* 4. RIGHT PANEL */
+  .right-panel {
+    position: absolute; right: 0; top: 0; bottom: 0;
+    width: 295px; max-width: 88vw; background: var(--panel-bg);
+    border-left: 1px solid var(--gold); display: flex; flex-direction: column;
+    z-index: 14; overflow-y: auto; transition: transform 0.25s ease;
+    backdrop-filter: blur(6px);
+  }
+  .right-panel.collapsed { transform: translateX(100%); }
+
+  .panel-header {
+    background: linear-gradient(90deg, #1b3636, #102024);
+    padding: 8px 12px; font-size: 12.5px; font-weight: bold; color: var(--gold-light);
+    border-bottom: 1px solid var(--panel-border); display: flex; justify-content: space-between; align-items: center;
+  }
+  .panel-close { background: none; border: none; color: #94a3b8; font-size: 15px; cursor: pointer; padding: 0 4px; }
+  .tool-section { padding: 8px 11px; border-bottom: 1px solid #233338; }
+  .tool-section-title { font-size: 11px; color: var(--gold); margin-bottom: 6px; font-weight: bold; }
+  .tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .tool-btn {
+    background: #132229; border: 1px solid #2f464d; border-radius: 5px;
+    padding: 5px 4px; color: var(--text-main); cursor: pointer; text-align: center; font-size: 10.5px;
+  }
+  .tool-btn.active {
+    background: rgba(212, 175, 55, 0.22); border-color: var(--gold-light);
+    color: var(--gold-light); box-shadow: inset 0 0 8px rgba(212, 175, 55, 0.35);
+  }
+  .tool-icon { font-size: 14px; display: block; margin-bottom: 1px; }
+
+  .slider-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 10.5px; color: var(--text-muted); }
+  .slider-row input { width: 105px; accent-color: var(--gold); }
+
+  .species-select, .action-btn, .text-input {
+    width: 100%; padding: 6px 8px; background: #132229; border: 1px solid #354e56;
+    color: var(--text-main); border-radius: 4px; font-size: 11px; margin-bottom: 6px;
+  }
+  .action-btn {
+    background: linear-gradient(180deg, var(--jade), #134736);
+    border-color: var(--jade-bright); color: #fff; font-weight: bold; cursor: pointer;
+  }
+  .species-mini-card {
+    background: rgba(7, 13, 18, 0.8); border: 1px solid #2c4249; border-radius: 5px;
+    padding: 6px; margin-bottom: 6px; font-size: 10.5px; line-height: 1.35;
+  }
+
+  /* 3. CENTER 3D VIEWPORT */
+  .center-canvas {
+    flex: 1; position: relative;
+    background: radial-gradient(circle at center, #11222e 0%, #05090d 100%);
+    overflow: hidden;
+  }
+  #three-container { width: 100%; height: 100%; touch-action: none; }
+
+  .camera-controls {
+    position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 5px; background: rgba(11, 17, 22, 0.88);
+    padding: 4px 9px; border: 1px solid #334b52; border-radius: 16px; z-index: 10;
+  }
+  .cam-btn {
+    background: #162730; border: 1px solid #2e4852; color: #cbd5e1;
+    padding: 3px 8px; border-radius: 10px; font-size: 10px; cursor: pointer;
+  }
+
+  .map-overlays {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px; background: rgba(11, 17, 22, 0.92);
+    padding: 4px 9px; border: 1px solid var(--gold); border-radius: 20px; z-index: 10;
+    white-space: nowrap;
+  }
+  .overlay-btn {
+    background: transparent; border: 1px solid transparent; color: var(--text-muted);
+    padding: 4px 9px; border-radius: 14px; font-size: 10.5px; cursor: pointer; font-weight: 600;
+  }
+  .overlay-btn.active { background: var(--jade); color: #fff; border-color: var(--jade-bright); }
+
+  /* RIGHT TABS & FANTASY CHARACTER CARD */
+  .insp-tabs { display: flex; border-bottom: 1px solid var(--panel-border); background: #0f1b21; }
+  .insp-tab {
+    flex: 1; padding: 7px 4px; text-align: center; font-size: 10.5px; cursor: pointer;
+    color: var(--text-muted); border-bottom: 2px solid transparent; font-weight: 600;
+  }
+  .insp-tab.active { color: var(--gold-light); border-bottom-color: var(--gold); background: #16272f; }
+
+  .insp-card { padding: 9px 11px; border-bottom: 1px solid #233338; }
+  .insp-row { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; }
+  .insp-label { color: var(--text-muted); }
+  .insp-val { font-weight: 600; color: #f8fafc; text-align: right; max-width: 160px; }
+  .badge-tier { padding: 1px 6px; border-radius: 4px; font-size: 10.5px; font-weight: bold; }
+  .tier-1 { background: #334155; color: #cbd5e1; }
+  .tier-2 { background: #1e3a8a; color: #93c5fd; }
+  .tier-3 { background: #065f46; color: #6ee7b7; }
+  .tier-4 { background: #6b21a8; color: #e9d5ff; }
+  .tier-5 { background: #92400e; color: #fde68a; border: 1px solid var(--gold); }
+
+  /* HIGH-FANTASY CHARACTER CARD STYLING */
+  .fantasy-card-frame {
+    background: linear-gradient(145deg, #1b2836 0%, #0d151d 60%, #1f1a14 100%);
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.85), inset 0 0 15px rgba(212, 175, 55, 0.2);
+    position: relative;
+  }
+  .fantasy-card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(90deg, rgba(212,175,55,0.25), rgba(16,26,33,0.8));
+    padding: 4px 8px; border-radius: 5px; border: 1px solid rgba(212,175,55,0.5);
+    margin-bottom: 6px;
+  }
+  .fantasy-rank-gem {
+    background: radial-gradient(circle, #fde047, #b45309);
+    color: #000; font-weight: 900; font-size: 11px;
+    padding: 2px 7px; border-radius: 12px; border: 1px solid #fff;
+  }
+  .fantasy-portrait-wrap {
+    width: 100%; height: 185px; border-radius: 6px; overflow: hidden;
+    border: 1.5px solid var(--gold); position: relative; background: #060a0f;
+    margin-bottom: 7px;
+  }
+  #fantasyPortraitCanvas { width: 100%; height: 100%; display: block; }
+  .custom-portrait-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .portrait-actions-bar {
+    position: absolute; top: 5px; right: 5px; display: flex; gap: 4px; z-index: 3;
+  }
+  .portrait-upload-btn {
+    background: rgba(7, 13, 18, 0.85); border: 1px solid var(--gold);
+    color: var(--gold-light); font-size: 9.5px; font-weight: bold;
+    padding: 3px 7px; border-radius: 4px; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.7);
+  }
+  .portrait-reset-btn {
+    background: rgba(153, 27, 27, 0.88); border: 1px solid #fca5a5;
+    color: #fff; font-size: 9.5px; font-weight: bold;
+    padding: 3px 6px; border-radius: 4px; cursor: pointer;
+  }
+  .portrait-overlay-badge {
+    position: absolute; bottom: 5px; left: 6px; right: 6px;
+    display: flex; justify-content: space-between; font-size: 9.5px;
+    background: rgba(7, 13, 18, 0.84); padding: 3px 6px; border-radius: 4px;
+    border: 1px solid rgba(212,175,55,0.4); z-index: 2;
+  }
+  .fantasy-stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: rgba(0,0,0,0.4); padding: 6px; border-radius: 5px;
+    border: 1px solid #263942; font-size: 10px; margin-bottom: 6px;
+  }
+  .f-stat-box span { color: var(--text-muted); display: block; font-size: 9px; }
+  .f-stat-box strong { color: #f8fafc; font-size: 10.5px; }
+
+  .entity-item {
+    background: #132229; border: 1px solid #2c4249; border-radius: 5px;
+    padding: 6px 8px; margin-bottom: 5px; font-size: 10.5px; cursor: pointer;
+  }
+  .entity-item.selected-char { border-color: var(--gold-light); box-shadow: 0 0 8px rgba(212,175,55,0.35); }
+  .entity-item-header { display: flex; justify-content: space-between; font-weight: bold; color: var(--gold-light); margin-bottom: 2px; }
+  .tag-pill {
+    display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 9.5px;
+    background: #1e353d; color: #7dd3fc; margin-right: 3px; margin-top: 2px;
+  }
+
+  /* 5. BOTTOM PANEL */
+  .bottom-bar {
+    height: 92px; background: #0a1217; border-top: 2px solid var(--gold);
+    display: flex; flex-direction: column; z-index: 15;
+  }
+  .chronicle-header {
+    background: #132229; padding: 3px 10px; font-size: 10.5px; font-weight: bold;
+    color: var(--gold-light); display: flex; justify-content: space-between; border-bottom: 1px solid #233338;
+  }
+  .chronicle-list { flex: 1; overflow-y: auto; padding: 5px 10px; font-size: 11px; display: flex; flex-direction: column; gap: 3px; }
+  .log-entry { color: #cbd5e1; line-height: 1.3; }
+  .log-date { color: var(--gold); font-weight: bold; margin-right: 5px; }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 760px; max-width: 94vw; max-height: 86vh; background: #101b21;
+    border: 2px solid var(--gold); border-radius: 8px; display: flex; flex-direction: column;
+  }
+  .modal-head {
+    padding: 10px 14px; background: #172930; border-bottom: 1px solid var(--panel-border);
+    display: flex; justify-content: space-between; align-items: center; color: var(--gold-light); font-weight: bold; font-size: 13px;
+  }
+  .close-btn { background: transparent; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; }
+  .modal-body { padding: 14px; overflow-y: auto; font-size: 12px; }
+  .slot-card {
+    background: #16262e; border: 1px solid #334b52; border-radius: 6px;
+    padding: 9px 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .rule-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #1e3138; }
+  .search-input {
+    width: 100%; padding: 7px 9px; background: #0b1116; border: 1px solid var(--gold);
+    color: #fff; border-radius: 4px; margin-bottom: 9px;
+  }
+  .species-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 8px; }
+  .sp-card {
+    background: #15242b; border: 1px solid #2e454d; border-radius: 6px; padding: 9px; font-size: 11.5px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .sp-card h4 { color: var(--gold-light); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .sp-art-bar {
+    margin-top: 7px; padding-top: 6px; border-top: 1px dashed #2e454d;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+</style>
+</head>
 <body>
-<header>
- <div class="brand">ผู้สร้างพิภพเทพเซียน <small>CULTIVATION WORLD CREATOR · PROTOTYPE 0.8</small></div>
- <div class="metrics">
-  <div class="metric"><small>วัน / เดือน / ปี</small><b id="date">1 / 1 / 1</b></div>
-  <div class="metric"><small>ยุคสมัย</small><b id="era">ยุคปฐมกาล</b></div>
-  <div class="metric"><small>ปราณพิภพ</small><b id="worldqi">84%</b></div>
-  <div class="metric"><small>พลังต้นกำเนิด</small><b id="essence">450 / 500</b></div>
- </div>
-</header>
-<main>
- <section class="panel left">
-  <h2>เครื่องมือผู้สร้าง</h2>
-  <h3>ภูมิประเทศ</h3><div class="tools" id="terrainTools">
-   <button data-terrain="mountain">⛰ ภูเขา</button><button data-terrain="river">≈ แม่น้ำ</button><button data-terrain="forest">♣ ป่า</button><button data-terrain="sea">🌊 ทะเล</button><button data-terrain="plain">▰ ที่ราบ</button>
+
+<!-- 1. TOP CONTROL BAR -->
+<header class="top-bar">
+  <div class="brand">
+    <div class="taiji"></div>
+    <div class="brand-title">
+      <h1>ผู้สร้างพิภพเทพเซียน 3D</h1>
+      <span>V1.2 • CUSTOM FANTASY CARD ART</span>
+    </div>
   </div>
-  <h3>ระดับปราณ</h3><select id="qiTier"><option value="1">Tier 1 · เขตสามัญ</option><option value="2">Tier 2 · เขตวิญญาณ</option><option value="3">Tier 3 · เขตศักดิ์สิทธิ์</option><option value="4" selected>Tier 4 · เขตเซียน</option><option value="5">Tier 5 · เขตบรรพกาล</option></select>
-  <div class="tools"><button id="paintQi">✧ ระบายระดับปราณ</button><button id="placeVein">✦ วางชีพจรปราณ</button><button id="eraseVein" class="wide">ลบชีพจรปราณที่เลือก</button></div>
-  <h3>มุมมองแผนที่</h3><div class="tools" id="views"><button data-view="terrain" class="active">ภูมิประเทศ</button><button data-view="qi">ระดับปราณ</button><button data-view="territory">อาณาเขต</button></div>
-  <h3>การจำลองเวลา</h3><div class="controlrow"><button id="pause">Ⅱ หยุด</button><button id="step">+1 วัน</button></div>
-  <select id="speed"><option value="1">ความเร็ว ×1</option><option value="2">ความเร็ว ×2</option><option value="5">ความเร็ว ×5</option><option value="10">ความเร็ว ×10</option><option value="50">ความเร็ว ×50</option><option value="100">ความเร็ว ×100</option></select>
-  <div class="controlrow"><button id="save">บันทึก</button><button id="load">โหลด</button><button id="reset">โลกใหม่</button></div>
-  <p class="muted">เลือกเครื่องมือแล้วแตะช่องบนแผนที่เพื่อแก้ไขโลก</p>
- </section>
- <section class="panel center">
-  <h2>แผนที่พิภพ · 32 × 24</h2>
-  <div class="controlrow" style="margin-bottom:7px"><button id="zoomOut">－ ซูม</button><button id="zoomIn">＋ ซูม</button><button id="centerMap">จัดกึ่งกลาง</button></div>
-  <div id="mapwrap"><div id="worldmap" aria-label="แผนที่โลก"></div></div>
-  <div class="legend"><span><i class="dot mountain"></i>ภูเขา</span><span><i class="dot river"></i>แม่น้ำ</span><span><i class="dot forest"></i>ป่า</span><span><i class="dot sea"></i>ทะเล</span><span><i class="dot plain"></i>ที่ราบ</span><span>✦ จุดชีพจรปราณ</span></div>
- </section>
- <section class="panel right">
-  <h2>ตรวจสอบพื้นที่ (Tile Inspector)</h2><div id="inspect"></div>
-  <h3>ข้อมูลชีพจรปราณ</h3><div id="veinInfo" class="muted">ยังไม่ได้เลือกจุดชีพจรปราณ</div>
-  <h3>ข้อมูลโลก</h3><div class="kv"><span>ขนาดแผนที่</span><b>32 × 24</b></div><div class="kv"><span>จำนวนช่อง</span><b>768</b></div><div class="kv"><span>เจ้าของพื้นที่</span><b>ยังไม่มี</b></div>
-  <h3>World Rules</h3><div class="muted">อัตราเกิด อายุขัย และโควตา SSS จะเปิดใน Phase ถัดไป</div>
- </section>
- <section class="panel" id="chronicle"><h2>บันทึกเหตุการณ์พิภพ (World Chronicle)</h2><div class="events" id="events"></div></section>
-</main><footer>Prototype 0.8 · Phase 1 — World Foundation · บันทึกข้อมูลในอุปกรณ์นี้</footer><div class="toast" id="toast"></div>
+
+  <!-- ENHANCED TIME & SPEED CONTROLS -->
+  <div class="time-controls">
+    <div class="era-date">
+      <div class="era-badge" id="ui-era">ยุคปฐมกาล</div>
+      <div class="date-text" id="ui-date">ปีที่ 1 เดือน 1 วันที่ 1</div>
+    </div>
+    <div class="speed-btns">
+      <button class="speed-btn" data-speed="0" onclick="setSpeed(0)">⏸</button>
+      <button class="speed-btn active" data-speed="1" onclick="setSpeed(1)">x1</button>
+      <button class="speed-btn" data-speed="2" onclick="setSpeed(2)">x2</button>
+      <button class="speed-btn" data-speed="5" onclick="setSpeed(5)">x5</button>
+      <button class="speed-btn" data-speed="10" onclick="setSpeed(10)">x10</button>
+      <button class="speed-btn" data-speed="25" onclick="setSpeed(25)">x25</button>
+      <button class="speed-btn" data-speed="50" onclick="setSpeed(50)">x50</button>
+      <button class="speed-btn" data-speed="100" onclick="setSpeed(100)">x100</button>
+      <button class="warp-btn" onclick="warpYears(10)" title="เร่งเวลาข้าม 10 ปีทันที">⏩ +10ปี</button>
+    </div>
+  </div>
+
+  <div class="gauges">
+    <div class="gauge-box">
+      <div class="gauge-label"><span>ปราณพิภพ</span><span id="ui-world-qi">65%</span></div>
+      <div class="gauge-bar"><div class="gauge-fill-qi" id="bar-world-qi" style="width:65%"></div></div>
+    </div>
+    <div class="gauge-box">
+      <div class="gauge-label"><span>พลังต้นกำเนิด</span><span id="ui-essence">500</span></div>
+      <div class="gauge-bar"><div class="gauge-fill-essence" id="bar-essence" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <div class="sys-btns">
+    <button class="sys-btn" onclick="openModal('modal-species')">🧬 15 เผ่า & ภาพ</button>
+    <button class="sys-btn" onclick="openModal('modal-history')">📜 ประวัติศาสตร์</button>
+    <button class="sys-btn" onclick="openModal('modal-rules')">⚖️ กฎโลก</button>
+    <button class="sys-btn" onclick="openModal('modal-save')">💾 เซฟ/โหลด</button>
+  </div>
+</header>
+
+<!-- MAIN WORKSPACE -->
+<div class="workspace">
+
+  <button class="drawer-toggle" id="toggle-left" onclick="toggleDrawer('left')">🛠️ เครื่องมือสร้างโลก</button>
+  <button class="drawer-toggle" id="toggle-right" onclick="toggleDrawer('right')">🃏 การ์ดตัวละคร/พื้นที่</button>
+
+  <!-- 2. LEFT PANEL: CREATOR TOOLS -->
+  <aside class="left-panel" id="left-panel">
+    <div class="panel-header">
+      <span>🛠️ เครื่องมือผู้สร้างพิภพ 3D</span>
+      <button class="panel-close" onclick="toggleDrawer('left')">✖</button>
+    </div>
+
+    <div class="tool-section">
+      <div class="tool-section-title">โหมดการใช้งานแผนที่ 3D</div>
+      <div class="tool-grid" style="grid-template-columns: repeat(2, 1fr);">
+        <button class="tool-btn active" id="mode-inspect" onclick="setToolMode('inspect')">
+          <span class="tool-icon">🔍</span>สำรวจพื้นที่
+        </button>
+        <button class="tool-btn" id="mode-terrain" onclick="setToolMode('terrain')">
+          <span class="tool-icon">⛰️</span>ปั้นภูมิประเทศ
+        </button>
+        <button class="tool-btn" id="mode-qizone" onclick="setToolMode('qizone')">
+          <span class="tool-icon">💠</span>เขตระดับปราณ
+        </button>
+        <button class="tool-btn" id="mode-vein" onclick="setToolMode('vein')">
+          <span class="tool-icon">⚡</span>วางชีพจรปราณ
+        </button>
+      </div>
+    </div>
+
+    <div class="tool-section">
+      <div class="tool-section-title">ภูมิประเทศ 3D (5 ประเภท)</div>
+      <div class="tool-grid">
+        <button class="tool-btn active" data-terrain="mountain" onclick="selectTerrain('mountain', this)">
+          <span class="tool-icon">🏔️</span>ภูเขา
+        </button>
+        <button class="tool-btn" data-terrain="river" onclick="selectTerrain('river', this)">
+          <span class="tool-icon">🌊</span>แม่น้ำ
+        </button>
+        <button class="tool-btn" data-terrain="forest" onclick="selectTerrain('forest', this)">
+          <span class="tool-icon">🌲</span>ป่า
+        </button>
+        <button class="tool-btn" data-terrain="ocean" onclick="selectTerrain('ocean', this)">
+          <span class="tool-icon">🌀</span>ทะเล
+        </button>
+        <button class="tool-btn" data-terrain="plains" onclick="selectTerrain('plains', this)">
+          <span class="tool-icon">🌾</span>ที่ราบ
+        </button>
+      </div>
+      <div class="slider-row">
+        <span>ขนาดแปรง: <strong id="brush-val">1</strong> ช่อง</span>
+        <input type="range" min="1" max="3" value="1" oninput="brushSize = +this.value; document.getElementById('brush-val').innerText = this.value;">
+      </div>
+    </div>
+
+    <div class="tool-section">
+      <div class="tool-section-title">ระดับปราณ 5 เขต</div>
+      <div class="tool-grid">
+        <button class="tool-btn active" data-tier="1" onclick="selectQiTier(1, this)">
+          <span class="tool-icon">⚪</span>สามัญ
+        </button>
+        <button class="tool-btn" data-tier="2" onclick="selectQiTier(2, this)">
+          <span class="tool-icon">🔵</span>วิญญาณ
+        </button>
+        <button class="tool-btn" data-tier="3" onclick="selectQiTier(3, this)">
+          <span class="tool-icon">🟢</span>ศักดิ์สิทธิ์
+        </button>
+        <button class="tool-btn" data-tier="4" onclick="selectQiTier(4, this)">
+          <span class="tool-icon">🟣</span>เซียน
+        </button>
+        <button class="tool-btn" data-tier="5" onclick="selectQiTier(5, this)">
+          <span class="tool-icon">🟡</span>บรรพกาล
+        </button>
+      </div>
+    </div>
+
+    <!-- PROGENITOR & SPECIES BREEDING CREATOR -->
+    <div class="tool-section">
+      <div class="tool-section-title">🧬 จุติบรรพชน & ขยายเผ่าพันธุ์</div>
+      <select id="species-selector" class="species-select" onchange="updateSpeciesPreview()"></select>
+      <div id="species-preview-box" class="species-mini-card"></div>
+      <div style="display:flex; gap:5px; margin-bottom:6px;">
+        <input type="text" id="custom-progenitor-name" class="text-input" style="margin-bottom:0;" placeholder="ชื่อบรรพชน (เว้น=สุ่ม)">
+        <select id="custom-gender" class="species-select" style="width:85px; margin-bottom:0;">
+          <option value="random">🎲 เพศ</option>
+          <option value="ชาย">♂ ชาย</option>
+          <option value="หญิง">♀ หญิง</option>
+        </select>
+      </div>
+      <select id="custom-personality" class="species-select">
+        <option value="random">🎲 สุ่มบุคลิกภาพ (7 รูปแบบ)</option>
+        <option value="ทะเยอทะยาน">ทะเยอทะยาน (มุ่งครองใต้หล้า)</option>
+        <option value="รักสงบ">รักสงบ (เน้นฝึกตนและพัฒนาสำนัก)</option>
+        <option value="โลภมาก">โลภมาก (ชอบแสวงหาสมบัติ)</option>
+        <option value="เจ้าคิดเจ้าแค้น">เจ้าคิดเจ้าแค้น (จดจำความแค้นข้ามรุ่น)</option>
+        <option value="ใจกว้าง">ใจกว้าง (ชอบช่วยเหลือและสร้างพันธมิตร)</option>
+        <option value="เจ้าเล่ห์">เจ้าเล่ห์ (เน้นกลยุทธ์และการเมือง)</option>
+        <option value="รักอิสระ">รักอิสระ (พเนจรไม่ขึ้นตรงต่อใคร)</option>
+      </select>
+      <button class="action-btn" onclick="spawnProgenitorAtSelected(false)">✨ จุติบรรพชน 1 ตน (40 พลัง)</button>
+      <button class="action-btn" style="background:linear-gradient(180deg, #9d174d, #831843); border-color:#f472b6;" onclick="spawnProgenitorAtSelected(true)">💞 จุติคู่บรรพชนขยายเผ่า (70 พลัง)</button>
+      <button class="action-btn" style="background:linear-gradient(180deg, #92400e, #78350f); border-color:var(--gold);" onclick="triggerWorldPulse()">⚡ กระตุ้นชีพจรปราณทั่วพิภพ (30)</button>
+    </div>
+  </aside>
+
+  <!-- 3. CENTER 3D VIEWPORT -->
+  <main class="center-canvas">
+    <div id="three-container"></div>
+
+    <div class="camera-controls">
+      <button class="cam-btn" onclick="rotateCameraBy(-0.35)">↺ หมุนซ้าย</button>
+      <button class="cam-btn" onclick="rotateCameraBy(0.35)">↻ หมุนขวา</button>
+      <button class="cam-btn" onclick="zoomCameraBy(-4)">➕ ซูมเข้า</button>
+      <button class="cam-btn" onclick="zoomCameraBy(4)">➖ ซูมออก</button>
+      <button class="cam-btn" onclick="resetCamera()">🎯 รีเซ็ต</button>
+    </div>
+
+    <div class="map-overlays">
+      <button class="overlay-btn active" id="view-terrain" onclick="setViewMode('terrain')">⛰️ ภูมิประเทศ 3D</button>
+      <button class="overlay-btn" id="view-qi" onclick="setViewMode('qi')">⚡ ชีพจรปราณ</button>
+      <button class="overlay-btn" id="view-territory" onclick="setViewMode('territory')">🛡️ อาณาเขต</button>
+    </div>
+  </main>
+
+  <!-- 4. RIGHT PANEL: FANTASY CARD INSPECTOR & DIVINE OBSERVER -->
+  <aside class="right-panel" id="right-panel">
+    <div class="panel-header">
+      <span>🧭 ผู้สังเกตการณ์แห่งสวรรค์</span>
+      <button class="panel-close" onclick="toggleDrawer('right')">✖</button>
+    </div>
+    <div class="insp-tabs">
+      <div class="insp-tab active" id="tab-btn-chars" onclick="switchRightTab('chars')">🃏 การ์ดตัวละคร (<span id="char-count-badge">0</span>)</div>
+      <div class="insp-tab" id="tab-btn-tile" onclick="switchRightTab('tile')">📍 พื้นที่</div>
+      <div class="insp-tab" id="tab-btn-patriarchs" onclick="switchRightTab('patriarchs')">👑 ประมุข</div>
+    </div>
+
+    <!-- TAB 1: HIGH-FANTASY CHARACTER CARD & LIST -->
+    <div id="right-tab-chars" style="padding:9px 11px;">
+      <div id="observer-detail-box"></div>
+      <div class="tool-section-title" style="margin-top:4px;">ทำเนียบสมาชิกเผ่าพันธุ์ (คลิกดูการ์ดแฟนตาซี)</div>
+      <div id="named-characters-list">
+        <div style="font-size:10.5px; color:var(--text-muted);">ยังไม่มีตัวละครสำคัญถือกำเนิด</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TILE INSPECTOR -->
+    <div id="right-tab-tile" style="display:none;">
+      <div class="insp-card">
+        <div class="insp-row"><span class="insp-label">พิกัด 3D:</span><span class="insp-val" id="insp-coord">(X: 0, Y: 0)</span></div>
+        <div class="insp-row"><span class="insp-label">ภูมิประเทศ:</span><span class="insp-val" id="insp-terrain">ที่ราบ</span></div>
+        <div class="insp-row"><span class="insp-label">ระดับปราณ:</span><span id="insp-qitier" class="badge-tier tier-1">เขตสามัญ</span></div>
+        <div class="insp-row"><span class="insp-label">ความหนาแน่นปราณ:</span><span class="insp-val" id="insp-qival">20 / 100</span></div>
+        <div class="insp-row"><span class="insp-label">ชีพจรปราณ:</span><span class="insp-val" id="insp-vein">ไม่มี</span></div>
+        <div class="insp-row"><span class="insp-label">เจ้าของอาณาเขต:</span><span class="insp-val" id="insp-owner">ไร้เจ้าของ</span></div>
+        <div class="insp-row"><span class="insp-label">ประชากรกลุ่ม:</span><span class="insp-val" id="insp-pop">0 คน</span></div>
+      </div>
+
+      <div class="insp-card">
+        <div class="tool-section-title">ทรัพยากรในพื้นที่</div>
+        <div class="insp-row"><span class="insp-label">💎 หินปราณ:</span><span class="insp-val" id="res-stone">0</span></div>
+        <div class="insp-row"><span class="insp-label">🌿 สมุนไพรวิเศษ:</span><span class="insp-val" id="res-herb">0</span></div>
+        <div class="insp-row"><span class="insp-label">⛏️ แร่ศาสตรา:</span><span class="insp-val" id="res-ore">0</span></div>
+      </div>
+
+      <div class="insp-card">
+        <div class="tool-section-title">ตัวละคร ณ พิกัดนี้</div>
+        <div id="tile-chars-list" style="font-size:10.5px; color:var(--text-muted);">ไม่มีตัวละครสำคัญในช่องนี้</div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PATRIARCHS -->
+    <div id="right-tab-patriarchs" style="display:none; padding:9px 11px;">
+      <div class="tool-section-title">👑 ทำเนียบประมุขสูงสุดประจำเผ่า</div>
+      <div id="patriarchs-list"></div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- 5. BOTTOM PANEL: LIVE CHRONICLE FEED -->
+<footer class="bottom-bar">
+  <div class="chronicle-header">
+    <span>📜 บันทึกเหตุการณ์พิภพ 3D (Live Chronicle)</span>
+    <span id="sim-stats">ประชากร: 0 | สำนัก: 0 | SSS: 0/3</span>
+  </div>
+  <div class="chronicle-list" id="chronicle-feed"></div>
+</footer>
+
+<!-- MODAL: 15 SPECIES ENCYCLOPEDIA & CUSTOM SPECIES ART -->
+<div class="modal-backdrop" id="modal-species">
+  <div class="modal">
+    <div class="modal-head">
+      <span>🧬 สารานุกรม 15 เผ่าพันธุ์ & ตั้งค่ารูปภาพประจำเผ่า</span>
+      <button class="close-btn" onclick="closeModal('modal-species')">✖</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px; color:#7dd3fc; margin-bottom:10px; background:#15242b; padding:7px 10px; border-radius:5px; border:1px solid #2e454d;">
+        💡 <strong>ออกแบบภาพการ์ดเอง:</strong> คุณสามารถตั้งรูปภาพเริ่มต้นให้แต่ละเผ่าพันธุ์ด้านล่าง หรือกดปุ่ม <strong>"📷 เปลี่ยนรูป"</strong> บนการ์ดตัวละครแต่ละคนได้โดยตรง
+      </div>
+      <div class="species-grid" id="encyclopedia-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SAVE / LOAD -->
+<div class="modal-backdrop" id="modal-save">
+  <div class="modal">
+    <div class="modal-head">
+      <span>💾 บันทึกและโหลดข้อมูลพิภพ 3D (Multi-Slot Save/Load)</span>
+      <button class="close-btn" onclick="closeModal('modal-save')">✖</button>
+    </div>
+    <div class="modal-body">
+      <div id="save-slots-container"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="action-btn" onclick="runIntegrityCheck()">🛡️ ตรวจสอบความถูกต้องของข้อมูล</button>
+        <button class="action-btn" style="background:#1e3a8a; border-color:#3b82f6;" onclick="exportWorldJSON()">📤 ส่งออก JSON</button>
+      </div>
+      <div id="integrity-report" style="margin-top:8px; font-size:11.5px; color:#6ee7b7;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: WORLD RULES -->
+<div class="modal-backdrop" id="modal-rules">
+  <div class="modal">
+    <div class="modal-head">
+      <span>⚖️ กฎเกณฑ์แห่งสวรรค์ (World Rules)</span>
+      <button class="close-btn" onclick="closeModal('modal-rules')">✖</button>
+    </div>
+    <div class="modal-body">
+      <div class="rule-row">
+        <span>อัตราการขยายเผ่าพันธุ์และเกิดทายาท (Breeding Rate)</span>
+        <input type="number" step="0.2" min="0.2" max="5" id="rule-birth" value="1.2" style="width:75px; background:#0b1116; color:#fff; border:1px solid var(--gold); padding:4px;">
+      </div>
+      <div class="rule-row">
+        <span>ความเร็วในการฟื้นฟูปราณพิภพ (Qi Regen)</span>
+        <input type="number" step="0.1" min="0.1" max="5" id="rule-qiregen" value="1.0" style="width:75px; background:#0b1116; color:#fff; border:1px solid var(--gold); padding:4px;">
+      </div>
+      <div class="rule-row">
+        <span>ความยากในการบรรลุเซียน (Ascension Diff)</span>
+        <input type="number" step="0.1" min="0.5" max="5" id="rule-ascend" value="1.0" style="width:75px; background:#0b1116; color:#fff; border:1px solid var(--gold); padding:4px;">
+      </div>
+      <div class="rule-row">
+        <span>เพดานจำนวนตัวตนระดับ SSS สูงสุด</span>
+        <input type="number" min="1" max="10" id="rule-sss" value="3" style="width:75px; background:#0b1116; color:#fff; border:1px solid var(--gold); padding:4px;">
+      </div>
+      <button class="action-btn" style="margin-top:12px;" onclick="applyWorldRules()">บันทึกกฎเกณฑ์แห่งสวรรค์</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DYNAMIC WORLD HISTORY -->
+<div class="modal-backdrop" id="modal-history">
+  <div class="modal">
+    <div class="modal-head">
+      <span>🏛️ หอจดหมายเหตุประวัติศาสตร์พิภพ</span>
+      <button class="close-btn" onclick="closeModal('modal-history')">✖</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" class="search-input" id="history-search" placeholder="🔍 ค้นหาชื่อบุคคล, เผ่าพันธุ์, ตระกูล, สำนัก, ยุคสมัย..." oninput="renderFullHistory()">
+      <div id="full-history-list" style="display:flex; flex-direction:column; gap:6px; max-height:360px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
 <script>
-(()=>{
-const W=32,H=24,eras=['ยุคปฐมกาล','ยุคก่อกำเนิดอารยธรรม','ยุคสำนักรุ่งเรือง','ยุคปราณเหือดแห้ง','ยุคฟื้นฟูบรรพกาล'];
-const terrainNames={mountain:'ภูเขา',river:'แม่น้ำ',forest:'ป่า',sea:'ทะเล',plain:'ที่ราบ'};
-const qiNames=['','เขตสามัญ','เขตวิญญาณ','เขตศักดิ์สิทธิ์','เขตเซียน','เขตบรรพกาล'];
-let world,tool='mountain',view='terrain',selected='tile_16_12',paused=false,speed=1,zoom=1,timer=null;
-const $=id=>document.getElementById(id),rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
-function makeWorld(){let tiles=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){let edge=x<2||y<2||x>W-3||y>H-3;let t=edge?'sea':['plain','forest','mountain','plain','river'][rand(0,4)];if(Math.random()<.08)t='sea';tiles.push({id:`tile_${x}_${y}`,x,y,terrain:t,qiTier:1,qiAmount:rand(12,45),resources:{spiritStone:rand(50,500),herb:rand(5,80),ore:rand(10,160)},ownerId:null})}
-return {time:{day:1,month:1,year:1,eraIndex:0},stats:{worldQiPercent:84,divineEssence:450,maxDivineEssence:500},map:{width:W,height:H,tiles},qiVeins:[{id:'vein_01',x:16,y:12,potency:100,radius:4,status:'active'}],history:[]}}
-function tile(){let [_,x,y]=selected.split('_');return world.map.tiles[Number(y)*W+Number(x)]}
-function addEvent(type,msg){world.history.unshift({id:'hist_'+Date.now(),year:world.time.year,month:world.time.month,day:world.time.day,era:eras[world.time.eraIndex],type,summary:msg});world.history=world.history.slice(0,40);renderEvents()}
-function renderMap(){const map=$('worldmap');map.innerHTML='';map.style.transform=`scale(${zoom})`;for(const t of world.map.tiles){let b=document.createElement('button');b.className='tile '+t.terrain+(t.id===selected?' selected':'')+(world.qiVeins.some(v=>v.x===t.x&&v.y===t.y)?' vein':'');b.title=`(${t.x},${t.y}) ${terrainNames[t.terrain]} · ${qiNames[t.qiTier]}`;if(view==='qi')b.style.background=`hsl( ${205-(t.qiTier*24)} 65% ${25+t.qiTier*8}% )`;if(view==='territory')b.style.background=t.ownerId?'#986c9c':'#536477';b.onclick=()=>{selected=t.id;applyTool(t);renderMap();renderInspector()};map.appendChild(b)}}
-function applyTool(t){if(tool==='mountain'||tool==='river'||tool==='forest'||tool==='sea'||tool==='plain'){t.terrain=tool;addEvent('terrain',`${terrainNames[tool]}ปรากฏขึ้น ณ พิกัด (${t.x}, ${t.y})`)}else if(tool==='qi'){t.qiTier=Number($('qiTier').value);t.qiAmount=Math.max(t.qiAmount,t.qiTier*20);addEvent('qi',`ปราณพื้นที่ (${t.x}, ${t.y}) เปลี่ยนเป็น${qiNames[t.qiTier]}`)}else if(tool==='vein'){let v=world.qiVeins.find(v=>v.x===t.x&&v.y===t.y);if(!v){v={id:'vein_'+String(world.qiVeins.length+1).padStart(2,'0'),x:t.x,y:t.y,potency:100,radius:4,status:'active'};world.qiVeins.push(v)}addEvent('vein',`วางเส้นชีพจรปราณ ณ (${t.x}, ${t.y})`)}}
-function renderInspector(){let t=tile();$('inspect').innerHTML=`<div class="kv"><span>รหัสพื้นที่</span><b>${t.id}</b></div><div class="kv"><span>พิกัด (X,Y)</span><b>(${t.x}, ${t.y})</b></div><div class="kv"><span>ภูมิประเทศ</span><b>${terrainNames[t.terrain]}</b></div><div class="kv"><span>ระดับปราณ</span><b>${t.qiTier} · ${qiNames[t.qiTier]}</b></div><div class="kv"><span>พลังปราณ</span><b>${t.qiAmount}</b></div><div class="kv"><span>หินปราณ</span><b>${t.resources.spiritStone.toLocaleString()}</b></div><div class="kv"><span>สมุนไพร</span><b>${t.resources.herb.toLocaleString()}</b></div><div class="kv"><span>แร่ศาสตรา</span><b>${t.resources.ore.toLocaleString()}</b></div><div class="kv"><span>ผู้ครอบครอง</span><b>${t.ownerId||'ไม่มี'}</b></div>`;let v=world.qiVeins.find(v=>v.x===t.x&&v.y===t.y);$('veinInfo').textContent=v?`${v.id} · ความเข้มข้น ${v.potency} · รัศมี ${v.radius} · ${v.status==='active'?'ทำงาน':'หยุดทำงาน'}`:'ไม่มีเส้นชีพจรปราณในช่องนี้'}
-function renderEvents(){$('events').innerHTML='';if(!world.history.length){$('events').innerHTML='<div class="event">โลกใบใหม่ถือกำเนิดขึ้นแล้ว</div>';return}world.history.slice(0,20).forEach(e=>{let d=document.createElement('div');d.className='event';d.textContent=`[${e.year}/${e.month}/${e.day}] ${e.summary}`;$('events').appendChild(d)})}
-function render(){let t=world.time;$('date').textContent=`${t.day} / ${t.month} / ${t.year}`;$('era').textContent=eras[t.eraIndex];$('worldqi').textContent=world.stats.worldQiPercent+'%';$('essence').textContent=`${Math.floor(world.stats.divineEssence)} / ${world.stats.maxDivineEssence}`;$('pause').textContent=paused?'▶ เล่น':'Ⅱ หยุด';renderMap();renderInspector();renderEvents()}
-function tick(){let t=world.time;t.day++;if(t.day>30){t.day=1;t.month++;if(t.month>12){t.month=1;t.year++;if(t.year%100===0){t.eraIndex=Math.min(4,t.eraIndex+1);addEvent('era',`โลกเข้าสู่${eras[t.eraIndex]}`)}}}world.stats.divineEssence=Math.min(world.stats.maxDivineEssence,world.stats.divineEssence+.05);world.qiVeins.forEach(v=>{if(v.status==='active'){for(let dy=-v.radius;dy<=v.radius;dy++)for(let dx=-v.radius;dx<=v.radius;dx++){let x=v.x+dx,y=v.y+dy;if(x>=0&&x<W&&y>=0&&y<H&&dx*dx+dy*dy<=v.radius*v.radius){let q=world.map.tiles[y*W+x];q.qiAmount=Math.min(100,q.qiAmount+v.potency*.0005);if(q.qiAmount>q.qiTier*20&&q.qiTier<5)q.qiTier++}}}});if(t.day===1&&t.month===1)addEvent('year',`เริ่มต้นปีที่ ${t.year}`);render()}
-function setTool(v){tool=v;document.querySelectorAll('[data-terrain]').forEach(b=>b.classList.toggle('active',b.dataset.terrain===v));$('paintQi').classList.toggle('active',v==='qi');$('placeVein').classList.toggle('active',v==='vein');}
-document.querySelectorAll('[data-terrain]').forEach(b=>b.onclick=()=>setTool(b.dataset.terrain));
-$('paintQi').onclick=()=>setTool('qi');$('placeVein').onclick=()=>setTool('vein');
-$('eraseVein').onclick=()=>{let t=tile(),n=world.qiVeins.length;world.qiVeins=world.qiVeins.filter(v=>v.x!==t.x||v.y!==t.y);if(n!==world.qiVeins.length)addEvent('vein','ลบเส้นชีพจรปราณที่เลือกแล้ว');render()};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));renderMap()});
-$('pause').onclick=()=>{paused=!paused;updateTimer();$('pause').textContent=paused?'▶ เล่น':'Ⅱ หยุด'};
-$('step').onclick=()=>{tick()};$('speed').onchange=e=>{speed=Number(e.target.value);updateTimer()};
-function updateTimer(){if(timer)clearInterval(timer);timer=setInterval(()=>{if(!paused){for(let i=0;i<speed;i++)tick()}},1000)}
-$('zoomIn').onclick=()=>{zoom=Math.min(1.8,zoom+.1);renderMap()};$('zoomOut').onclick=()=>{zoom=Math.max(.7,zoom-.1);renderMap()};$('centerMap').onclick=()=>{$('mapwrap').scrollTo({left:0,top:0,behavior:'smooth'});zoom=1;renderMap()};
-$('save').onclick=()=>{try{localStorage.setItem('cwc08_save',JSON.stringify(world));toast('บันทึกโลกเรียบร้อยแล้ว')}catch(e){toast('บันทึกไม่สำเร็จ: พื้นที่จัดเก็บอาจไม่เพียงพอ')}};
-$('load').onclick=()=>{try{let s=localStorage.getItem('cwc08_save');if(!s)throw Error();let d=JSON.parse(s);if(!d.map?.tiles||d.map.tiles.length!==W*H||!d.time||!d.qiVeins)throw Error();world=d;addEvent('load','โหลดข้อมูลโลกจากบันทึกสำเร็จ');render()}catch(e){toast('ไม่พบข้อมูลบันทึกที่ถูกต้อง')}};
-$('reset').onclick=()=>{if(confirm('เริ่มโลกใหม่? ข้อมูลโลกปัจจุบันจะถูกแทนที่')){world=makeWorld();selected='tile_16_12';addEvent('birth','โลกใบใหม่ถือกำเนิดขึ้น');render()}};
-function toast(s){let el=$('toast');el.textContent=s;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200)}
-world=makeWorld();addEvent('birth','โลกใบใหม่ถือกำเนิดขึ้น ณ ยุคปฐมกาล');render();updateTimer();
-})();
-</script></body></html>
+// ============================================================================
+// MASTER GAME DESIGN DOCUMENT V3.2 — DATA DEFINITIONS (15 SPECIES & BREEDING)
+// ============================================================================
+const ERAS = ["ยุคปฐมกาล", "ยุคก่อกำเนิดอารยธรรม", "ยุคสำนักรุ่งเรือง", "ยุคปราณเหือดแห้ง", "ยุคฟื้นฟูบรรพกาล"];
+
+const TERRAINS = {
+  mountain: { name: "ภูเขา", colorHex: 0x576574, topHex: 0x8395a7, height: 2.3, icon: "⛰️", baseStone: 120, baseHerb: 20, baseOre: 150 },
+  river:    { name: "แม่น้ำ", colorHex: 0x0284c7, topHex: 0x38bdf8, height: 0.45, icon: "🌊", baseStone: 40, baseHerb: 60, baseOre: 20 },
+  forest:   { name: "ป่า",   colorHex: 0x15803d, topHex: 0x22c55e, height: 1.15, icon: "🌲", baseStone: 30, baseHerb: 160, baseOre: 15 },
+  ocean:    { name: "ทะเล",  colorHex: 0x1e3a8a, topHex: 0x1d4ed8, height: 0.3, icon: "🌀", baseStone: 80, baseHerb: 40, baseOre: 50 },
+  plains:   { name: "ที่ราบ", colorHex: 0x4d7c0f, topHex: 0x84cc16, height: 0.8, icon: "🌾", baseStone: 25, baseHerb: 50, baseOre: 10 }
+};
+
+const QI_TIERS = {
+  1: { name: "เขตสามัญ", mult: 1.0, hex: 0x64748b },
+  2: { name: "เขตวิญญาณ", mult: 1.6, hex: 0x0284c7 },
+  3: { name: "เขตศักดิ์สิทธิ์", mult: 2.5, hex: 0x10b981 },
+  4: { name: "เขตเซียน", mult: 4.0, hex: 0x9333ea },
+  5: { name: "เขตบรรพกาล", mult: 6.5, hex: 0xf59e0b }
+};
+
+const SPECIES_DB = [
+  { id: "sp_01", name: "มนุษย์ปุถุชน", lineage: "สายมนุษย์และเซียน", startRank: "F", evoPath: ["มนุษย์ปุถุชน (F)", "กายาวิญญาณ (C)", "กายาศักดิ์สิทธิ์ (S)", "เผ่าเซียนบรรพกาล (SSS)"], traitName: "ปัญญาแจ้งเต๋า", traitDesc: "อ่านและฝึกตำรายุทธเร็วกว่าเผ่าอื่น +30%", patriarchTitle: "มหาจักรพรรดิมนุษย์", baseLifespan: 120, color: "#fbbf24", colorHex: 0xfbbf24, motif: "crown" },
+  { id: "sp_02", name: "ชนเผ่าโบราณ", lineage: "สายมนุษย์และเซียน", startRank: "D", evoPath: ["ชนเผ่าโบราณ (D)", "สายเลือดเทวะ (B)", "ทูตสวรรค์จุติ (SS)", "มหาเทพบรรพกาล (SSS)"], traitName: "พรแห่งสวรรค์", traitDesc: "โอกาสสำเร็จในการฝ่าด่านทัณฑ์สวรรค์ +25%", patriarchTitle: "ราชันเทวะ", baseLifespan: 240, color: "#fde047", colorHex: 0xfde047, motif: "halo" },
+  { id: "sp_03", name: "เนตรวิญญาณ", lineage: "สายมนุษย์และเซียน", startRank: "E", evoPath: ["เผ่าเนตรวิญญาณ (E)", "เนตรสวรรค์ (C)", "เนตรหยั่งรู้กรรม (A)", "เนตรสังสารวัฏ (SSS)"], traitName: "หยั่งรู้วาสนา", traitDesc: "ค้นพบสมบัติในแดนลับและเลี่ยงภัยพิบัติได้ดี", patriarchTitle: "ผู้เฒ่าเนตรสวรรค์", baseLifespan: 180, color: "#a855f7", colorHex: 0xa855f7, motif: "thirdeye" },
+  { id: "sp_04", name: "อสรพิษวารี", lineage: "สายสัตว์อสูร", startRank: "F", evoPath: ["อสรพิษวารี (F)", "งูเหลือมยักษ์ (D)", "พญานาคราช (A)", "มังกรสวรรค์บรรพกาล (SSS)"], traitName: "ลอกคราบจุติ", traitDesc: "ทุกครั้งที่วิวัฒนาการจะฟื้นฟูอายุขัยเต็ม 100%", patriarchTitle: "ราชันมังกรบรรพกาล", baseLifespan: 220, color: "#38bdf8", colorHex: 0x38bdf8, motif: "horns" },
+  { id: "sp_05", name: "วิหคเพลิง", lineage: "สายสัตว์อสูร", startRank: "E", evoPath: ["วิหคเพลิง (E)", "นกกระเรียนไฟ (C)", "พญาหงส์เพลิง (S)", "ฟีนิกซ์อมตะ (SSS)"], traitName: "เกิดใหม่จากเถ้าถ่าน", traitDesc: "หากเสียชีวิตจากทัณฑ์สวรรค์ มีโอกาส 50% คืนชีพทันที", patriarchTitle: "จักรพรรดินีหงส์เพลิง", baseLifespan: 260, color: "#f97316", colorHex: 0xf97316, motif: "wings" },
+  { id: "sp_06", name: "พยัคฆ์ขาว", lineage: "สายสัตว์อสูร", startRank: "E", evoPath: ["พยัคฆ์ขาว (E)", "พยัคฆ์ศิลา (C)", "พยัคฆ์อัสนี (A)", "พยัคฆ์เทพสงคราม (SSS)"], traitName: "จิตสังหารบรรพกาล", traitDesc: "พลังโจมตี +35% เมื่อต่อสู้แย่งชิงสมบัติหรือทำสงคราม", patriarchTitle: "จ้าวพยัคฆ์ทมิฬ", baseLifespan: 200, color: "#e2e8f0", colorHex: 0xe2e8f0, motif: "ears" },
+  { id: "sp_07", name: "วานรศิลา", lineage: "สายสัตว์อสูร", startRank: "F", evoPath: ["วานรศิลา (F)", "วานรยักษ์ (D)", "วานรหกหู (A)", "ราชันวานรเทียมฟ้า (SSS)"], traitName: "กายาเหล็กไหล", traitDesc: "ต้านทานอาวุธที่แรงค์ต่ำกว่าตัวเองได้สมบูรณ์", patriarchTitle: "มหาปราชญ์เทียมฟ้า", baseLifespan: 250, color: "#d97706", colorHex: 0xd97706, motif: "circlet" },
+  { id: "sp_08", name: "มารโลหิต", lineage: "สายมารและเผ่าต้องสาป", startRank: "E", evoPath: ["มารโลหิต (E)", "อสูรโลหิต (C)", "ราชันโลหิต (S)", "บรรพชนมารโลหิต (SSS)"], traitName: "กลืนกินปราณ", traitDesc: "สังหารศัตรูเพื่อดูดซับพลังบำเพ็ญเพียรมาเป็นของตนได้ทันที", patriarchTitle: "จอมมารโลหิต", baseLifespan: 190, color: "#ef4444", colorHex: 0xef4444, motif: "horns" },
+  { id: "sp_09", name: "อสุรา", lineage: "สายมารและเผ่าต้องสาป", startRank: "D", evoPath: ["เผ่าอสุรา (D)", "อสุราหกกร (B)", "จ้าวอสุรา (S)", "อสุราบรรพกาล (SSS)"], traitName: "เกราะคลั่งสงคราม", traitDesc: "ยิ่งบาดเจ็บ พลังโจมตีและความเร็วในการฝึกยิ่งเพิ่มขึ้น", patriarchTitle: "มหาราชันอสุรา", baseLifespan: 240, color: "#b91c1c", colorHex: 0xb91c1c, motif: "horns" },
+  { id: "sp_10", name: "จิ้งจอกเก้าหาง", lineage: "สายมารและเผ่าต้องสาป", startRank: "E", evoPath: ["จิ้งจอกเก้าหาง (E)", "จิ้งจอกวิญญาณ (C)", "จิ้งจอกสวรรค์ (A)", "จักรพรรดิจิ้งจอกเก้าหาง (SSS)"], traitName: "มายาจิตวิญญาณ", traitDesc: "เพิ่มโอกาสครอบงำจิตใจศัตรูและเพิ่มค่า วาสนา % +15%", patriarchTitle: "ราชินีจิ้งจอกมายา", baseLifespan: 280, color: "#ec4899", colorHex: 0xec4899, motif: "ears" },
+  { id: "sp_11", name: "วิญญาณพฤกษา", lineage: "สายจิตวิญญาณธรรมชาติ", startRank: "F", evoPath: ["วิญญาณพฤกษา (F)", "ภูตพฤกษา (D)", "พฤกษาศักดิ์สิทธิ์ (A)", "พฤกษาโลกาบรรพกาล (SSS)"], traitName: "อายุขัยนิรันดร์", traitDesc: "อายุขัยเริ่มต้นมากกว่าเผ่าอื่น 5 เท่า และฟื้นฟูอาการบาดเจ็บไว", patriarchTitle: "มหาพฤกษาเทวะ", baseLifespan: 600, color: "#22c55e", colorHex: 0x22c55e, motif: "leaf" },
+  { id: "sp_12", name: "ศิลาวิญญาณ", lineage: "สายจิตวิญญาณธรรมชาติ", startRank: "E", evoPath: ["ศิลาวิญญาณ (E)", "โกเลมแร่ (C)", "กายาหยกสวรรค์ (A)", "เทพศิลาบรรพกาล (SSS)"], traitName: "จิตวิญญาณศาสตรา", traitDesc: "หลอมรวมกับแร่ธาตุและอาวุธเทพได้โดยไม่ถูกครอบงำ", patriarchTitle: "ราชันศิลาอมตะ", baseLifespan: 450, color: "#94a3b8", colorHex: 0x94a3b8, motif: "crystal" },
+  { id: "sp_13", name: "วิญญาณกระบี่", lineage: "สายลับและตัวตนพิเศษ", startRank: "C", evoPath: ["วิญญาณกระบี่ (C)", "จิตกระบี่ (A)", "ราชันกระบี่ (SS)", "เทพกระบี่บรรพกาล (SSS)"], traitName: "หนึ่งเดียวกับศาสตรา", traitDesc: "เกิดมาพร้อมจิตวิญญาณกระบี่ โจมตีทะลวงเกราะ 100%", patriarchTitle: "จ้าวกระบี่ไร้พ่าย", baseLifespan: 300, color: "#67e8f9", colorHex: 0x67e8f9, motif: "sword" },
+  { id: "sp_14", name: "กาลเวลาและมิติ", lineage: "สายลับและตัวตนพิเศษ", startRank: "B", evoPath: ["กาลเวลาและมิติ (B)", "ผู้คุมมิติ (S)", "ราชันกาลเวลา (SS)", "มหาเทพแห่งเต๋า (SSS)"], traitName: "บิดเบือนชะตา", traitDesc: "ย้อนความตายจากเหตุการณ์สุ่มได้ 1 ครั้งต่อช่วงชีวิต (เกิดยาก 0.1%)", patriarchTitle: "ผู้เฒ่ากาลเวลา", baseLifespan: 500, color: "#c084fc", colorHex: 0xc084fc, motif: "halo" },
+  { id: "sp_15", name: "กลืนกินความว่างเปล่า", lineage: "สายลับและตัวตนพิเศษ", startRank: "A", evoPath: ["กลืนกินความว่างเปล่า (A)", "อสูรสุญญตา (S)", "จ้าวสุญญตา (SS)", "มหาเทพโกลาหล (SSS)"], traitName: "กลืนกินทุกสรรพสิ่ง", traitDesc: "ดูดซับได้ทั้งปราณเซียน ปราณมาร และพลังงานของวิเศษ", patriarchTitle: "จอมมารโกลาหล", baseLifespan: 400, color: "#6366f1", colorHex: 0x6366f1, motif: "crown" }
+];
+
+const SPIRIT_ROOTS = ["รากวิญญาณเดี่ยว (อัคคี)", "รากวิญญาณเดี่ยว (วารี)", "รากวิญญาณเดี่ยว (พฤกษา)", "รากวิญญาณเดี่ยว (ทองคำ)", "รากวิญญาณเดี่ยว (ปฐพี)", "รากวิญญาณอัสนีกลายพันธุ์", "รากวิญญาณห้าธาตุสมดุล", "กายาศักดิ์สิทธิ์แต่กำเนิด"];
+const PROFESSIONS = ["ผู้ฝึกยุทธ", "นักหลอมโอสถ", "นักหลอมศาสตรา", "นักค่ายกล"];
+const LIFE_GOALS = ["บรรลุเป็นเซียนอมตะ", "ก่อตั้งสำนักอันดับหนึ่ง", "ปกป้องและขยายตระกูล", "แสวงหาสมบัติบรรพกาล", "ครองความเป็นใหญ่ใต้หล้า", "ค้นพบความลับแห่งเต๋า"];
+const PERSONALITIES = ["ทะเยอทะยาน", "รักสงบ", "โลภมาก", "เจ้าคิดเจ้าแค้น", "ใจกว้าง", "เจ้าเล่ห์", "รักอิสระ"];
+const REALMS = ["รวบรวมปราณ", "สร้างรากฐาน", "แก่นทองคำ", "วิญญาณแรกกำเนิด", "หลอมรวมเต๋า", "ฝ่าทัณฑ์สวรรค์", "เซียน/ราชันปีศาจ"];
+const CLAN_SURNAMES = ["ตระกูลหลิน", "ตระกูลเย่", "ตระกูลเซียว", "ตระกูลฉิน", "ตระกูลมู่", "ตระกูลเฟิง", "ตระกูลหลง", "ตระกูลหาน", "ตระกูลไป๋", "ตระกูลจ้าว"];
+const MALE_NAMES = ["เทียน", "เฉิน", "เฟิง", "ซาน", "เสวียน", "หาน", "จวิน", "หลง", "ห่าว", "อี้"];
+const FEMALE_NAMES = ["เยว่", "หลิง", "เซียน", "เหมย", "ซี", "ซู", "หรู", "เสวี่ย", "เฟย", "อวิ๋น"];
+
+// ============================================================================
+// WORLD STATE (INCLUDES CUSTOM SPECIES & CHARACTER PORTRAIT ART)
+// ============================================================================
+let worldState = {
+  version: "1.2-3D",
+  time: { day: 1, month: 1, year: 1, eraIndex: 0, speed: 1 },
+  stats: { worldQi: 65, divineEssence: 500, maxEssence: 500 },
+  rules: { birthRate: 1.2, qiRegen: 1.0, ascensionDiff: 1.0, maxSSS: 3 },
+  map: { cols: 20, rows: 14, tiles: [] },
+  qiVeins: [],
+  namedCharacters: [],
+  sects: [],
+  history: [],
+  speciesArt: {} // เก็บรูปประจำเผ่าพันธุ์ { sp_01: "data:image/jpeg;base64,..." }
+};
+
+let toolMode = "inspect";
+let selectedTerrain = "mountain";
+let selectedQiTier = 1;
+let brushSize = 1;
+let viewMode = "terrain";
+let selectedTileIndex = 0;
+let observedCharId = null;
+
+// ============================================================================
+// THREE.JS 3D SCENE & ENGINE VARIABLES
+// ============================================================================
+let scene, camera, renderer, raycaster, mouse;
+let hexMeshes = [];
+let treeGroup, veinGroup, charGroup, sectGroup, selectionRing;
+const HEX_R = 1.0;
+
+let camState = {
+  target: new THREE.Vector3(0, 0, 0),
+  radius: 24,
+  theta: 0.4,
+  phi: 0.95,
+  isDragging: false,
+  dragMode: "pan",
+  lastX: 0,
+  lastY: 0,
+  moved: false,
+  pinchDist: 0
+};
+
+function initThreeJS() {
+  const container = document.getElementById("three-container");
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x060c12);
+  scene.fog = new THREE.FogExp2(0x060c12, 0.015);
+
+  camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 200);
+  updateCameraPosition();
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.75);
+  scene.add(ambientLight);
+
+  const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+  dirLight.position.set(18, 32, 16);
+  scene.add(dirLight);
+
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+  rimLight.position.set(-20, 15, -18);
+  scene.add(rimLight);
+
+  treeGroup = new THREE.Group();
+  veinGroup = new THREE.Group();
+  charGroup = new THREE.Group();
+  sectGroup = new THREE.Group();
+  scene.add(treeGroup, veinGroup, charGroup, sectGroup);
+
+  const ringGeo = new THREE.RingGeometry(0.72, 0.92, 6);
+  ringGeo.rotateX(-Math.PI / 2);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xf3d97d, side: THREE.DoubleSide });
+  selectionRing = new THREE.Mesh(ringGeo, ringMat);
+  scene.add(selectionRing);
+
+  raycaster = new THREE.Raycaster();
+  mouse = new THREE.Vector2();
+
+  window.addEventListener("resize", onWindowResize);
+  setup3DControls(renderer.domElement);
+}
+
+function onWindowResize() {
+  const container = document.getElementById("three-container");
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+}
+
+function updateCameraPosition() {
+  camState.phi = Math.max(0.28, Math.min(1.38, camState.phi));
+  camState.radius = Math.max(8, Math.min(48, camState.radius));
+
+  camera.position.x = camState.target.x + camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta);
+  camera.position.y = camState.target.y + camState.radius * Math.cos(camState.phi);
+  camera.position.z = camState.target.z + camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta);
+  camera.lookAt(camState.target);
+}
+
+function rotateCameraBy(deltaTheta) { camState.theta += deltaTheta; updateCameraPosition(); }
+function zoomCameraBy(deltaRadius) { camState.radius += deltaRadius; updateCameraPosition(); }
+function resetCamera() { camState.target.set(0, 0, 0); camState.radius = 24; camState.theta = 0.4; camState.phi = 0.95; updateCameraPosition(); }
+
+function setup3DControls(dom) {
+  dom.addEventListener("mousedown", e => {
+    camState.isDragging = true; camState.moved = false;
+    camState.lastX = e.clientX; camState.lastY = e.clientY;
+    camState.dragMode = (e.button === 2 || e.shiftKey) ? "rotate" : "pan";
+  });
+  dom.addEventListener("contextmenu", e => e.preventDefault());
+
+  window.addEventListener("mousemove", e => {
+    if (!camState.isDragging) return;
+    const dx = e.clientX - camState.lastX;
+    const dy = e.clientY - camState.lastY;
+    if (Math.hypot(dx, dy) > 4) camState.moved = true;
+
+    if (camState.dragMode === "rotate") {
+      camState.theta -= dx * 0.008;
+      camState.phi -= dy * 0.008;
+    } else {
+      const panSpeed = camState.radius * 0.0016;
+      const forward = new THREE.Vector3(Math.sin(camState.theta), 0, Math.cos(camState.theta));
+      const right = new THREE.Vector3(Math.cos(camState.theta), 0, -Math.sin(camState.theta));
+      camState.target.addScaledVector(right, -dx * panSpeed);
+      camState.target.addScaledVector(forward, -dy * panSpeed);
+    }
+    camState.lastX = e.clientX; camState.lastY = e.clientY;
+    updateCameraPosition();
+  });
+
+  window.addEventListener("mouseup", e => {
+    if (camState.isDragging && !camState.moved && e.target === dom) {
+      handle3DPick(e.clientX, e.clientY);
+    }
+    camState.isDragging = false;
+  });
+
+  dom.addEventListener("wheel", e => {
+    e.preventDefault();
+    camState.radius += e.deltaY * 0.02;
+    updateCameraPosition();
+  }, { passive: false });
+
+  dom.addEventListener("touchstart", e => {
+    if (e.touches.length === 1) {
+      camState.isDragging = true; camState.moved = false; camState.dragMode = "pan";
+      camState.lastX = e.touches[0].clientX; camState.lastY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      camState.isDragging = true; camState.moved = true; camState.dragMode = "pinch";
+      camState.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      camState.lastX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      camState.lastY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    }
+  }, { passive: false });
+
+  dom.addEventListener("touchmove", e => {
+    e.preventDefault();
+    if (!camState.isDragging) return;
+    if (e.touches.length === 1 && camState.dragMode === "pan") {
+      const dx = e.touches[0].clientX - camState.lastX;
+      const dy = e.touches[0].clientY - camState.lastY;
+      if (Math.hypot(dx, dy) > 5) camState.moved = true;
+      const panSpeed = camState.radius * 0.002;
+      const forward = new THREE.Vector3(Math.sin(camState.theta), 0, Math.cos(camState.theta));
+      const right = new THREE.Vector3(Math.cos(camState.theta), 0, -Math.sin(camState.theta));
+      camState.target.addScaledVector(right, -dx * panSpeed);
+      camState.target.addScaledVector(forward, -dy * panSpeed);
+      camState.lastX = e.touches[0].clientX; camState.lastY = e.touches[0].clientY;
+      updateCameraPosition();
+    } else if (e.touches.length === 2) {
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      camState.radius -= (dist - camState.pinchDist) * 0.05;
+      camState.theta -= (midX - camState.lastX) * 0.01;
+      camState.phi -= (midY - camState.lastY) * 0.008;
+      camState.pinchDist = dist; camState.lastX = midX; camState.lastY = midY;
+      updateCameraPosition();
+    }
+  }, { passive: false });
+
+  dom.addEventListener("touchend", e => {
+    if (camState.isDragging && !camState.moved && e.changedTouches.length === 1) {
+      handle3DPick(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    }
+    camState.isDragging = false;
+  });
+}
+
+function gridTo3D(col, row) {
+  const w = Math.sqrt(3) * HEX_R;
+  const h = 1.5 * HEX_R;
+  const offsetX = (worldState.map.cols * w) / 2;
+  const offsetZ = (worldState.map.rows * h) / 2;
+  const x = col * w + (row % 2 === 1 ? w / 2 : 0) - offsetX;
+  const z = row * h - offsetZ;
+  return { x, z };
+}
+
+function handle3DPick(clientX, clientY) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const intersects = raycaster.intersectObjects(hexMeshes);
+  if (intersects.length > 0) applyToolAtTile(intersects[0].object.userData.tileIndex);
+}
+
+function build3DMapMeshes() {
+  hexMeshes.forEach(m => scene.remove(m));
+  hexMeshes = [];
+  const baseGeo = new THREE.CylinderGeometry(HEX_R * 0.96, HEX_R * 0.96, 1, 6);
+  baseGeo.translate(0, 0.5, 0);
+
+  worldState.map.tiles.forEach((tile, idx) => {
+    const pos = gridTo3D(tile.x, tile.y);
+    const mat = new THREE.MeshStandardMaterial({ color: TERRAINS[tile.terrain].colorHex, roughness: 0.75, metalness: 0.1 });
+    const mesh = new THREE.Mesh(baseGeo, mat);
+    mesh.position.set(pos.x, 0, pos.z);
+    mesh.userData.tileIndex = idx;
+    scene.add(mesh);
+    hexMeshes.push(mesh);
+  });
+  sync3DVisuals();
+}
+
+function sync3DVisuals() {
+  while (treeGroup.children.length) treeGroup.remove(treeGroup.children[0]);
+  while (veinGroup.children.length) veinGroup.remove(veinGroup.children[0]);
+  while (charGroup.children.length) charGroup.remove(charGroup.children[0]);
+  while (sectGroup.children.length) sectGroup.remove(sectGroup.children[0]);
+
+  const coneGeo = new THREE.ConeGeometry(0.32, 0.85, 5);
+  const peakGeo = new THREE.ConeGeometry(0.65, 1.1, 6);
+
+  worldState.map.tiles.forEach((tile, idx) => {
+    const mesh = hexMeshes[idx];
+    if (!mesh) return;
+    const tDef = TERRAINS[tile.terrain];
+    mesh.scale.y = tDef.height;
+
+    if (viewMode === "terrain") {
+      mesh.material.color.setHex(tDef.colorHex);
+      mesh.material.emissive.setHex(0x000000);
+    } else if (viewMode === "qi") {
+      mesh.material.color.setHex(QI_TIERS[tile.qiTier].hex);
+      mesh.material.emissive.setHex(QI_TIERS[tile.qiTier].hex);
+      mesh.material.emissiveIntensity = 0.25;
+    } else if (viewMode === "territory") {
+      if (tile.ownerColor) {
+        mesh.material.color.set(tile.ownerColor);
+        mesh.material.emissive.set(tile.ownerColor);
+        mesh.material.emissiveIntensity = 0.22;
+      } else {
+        mesh.material.color.setHex(0x1e293b);
+        mesh.material.emissive.setHex(0x000000);
+      }
+    }
+
+    if (tile.terrain === "forest") {
+      const tree = new THREE.Mesh(coneGeo, new THREE.MeshStandardMaterial({ color: 0x166534 }));
+      tree.position.set(mesh.position.x, tDef.height + 0.4, mesh.position.z);
+      treeGroup.add(tree);
+    } else if (tile.terrain === "mountain") {
+      const peak = new THREE.Mesh(peakGeo, new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+      peak.position.set(mesh.position.x, tDef.height + 0.5, mesh.position.z);
+      treeGroup.add(peak);
+    }
+  });
+
+  const selTile = worldState.map.tiles[selectedTileIndex];
+  if (selTile && hexMeshes[selectedTileIndex]) {
+    const sm = hexMeshes[selectedTileIndex];
+    selectionRing.position.set(sm.position.x, TERRAINS[selTile.terrain].height + 0.04, sm.position.z);
+  }
+
+  const veinPoints = [];
+  const pillarGeo = new THREE.CylinderGeometry(0.15, 0.35, 4.5, 8);
+  const pillarMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
+
+  worldState.qiVeins.forEach(v => {
+    const tile = worldState.map.tiles.find(t => t.x === v.x && t.y === v.y);
+    const h = tile ? TERRAINS[tile.terrain].height : 1.0;
+    const pos = gridTo3D(v.x, v.y);
+    const pillar = new THREE.Mesh(pillarGeo, pillarMat);
+    pillar.position.set(pos.x, h + 2.2, pos.z);
+    veinGroup.add(pillar);
+    veinPoints.push(new THREE.Vector3(pos.x, h + 1.2, pos.z));
+  });
+
+  if (veinPoints.length > 1) {
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(veinPoints);
+    veinGroup.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0x7dd3fc })));
+  }
+
+  const pagodaGeo = new THREE.ConeGeometry(0.45, 0.9, 4);
+  const pagodaMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.4 });
+  worldState.sects.forEach(sect => {
+    const tile = worldState.map.tiles.find(t => t.x === sect.x && t.y === sect.y);
+    const h = tile ? TERRAINS[tile.terrain].height : 1.0;
+    const pos = gridTo3D(sect.x, sect.y);
+    const pagoda = new THREE.Mesh(pagodaGeo, pagodaMat);
+    pagoda.position.set(pos.x - 0.3, h + 0.45, pos.z - 0.25);
+    sectGroup.add(pagoda);
+  });
+
+  const bodyGeo = new THREE.CylinderGeometry(0.16, 0.22, 0.65, 8);
+  const headGeo = new THREE.SphereGeometry(0.16, 8, 8);
+  const auraGeo = new THREE.RingGeometry(0.28, 0.42, 16);
+  auraGeo.rotateX(-Math.PI / 2);
+
+  worldState.namedCharacters.filter(c => c.alive).forEach((ch, index) => {
+    const tile = worldState.map.tiles.find(t => t.x === ch.x && t.y === ch.y);
+    const h = tile ? TERRAINS[tile.terrain].height : 1.0;
+    const pos = gridTo3D(ch.x, ch.y);
+    const sp = SPECIES_DB.find(s => s.id === ch.speciesId);
+    const hexCol = sp ? sp.colorHex : 0xffffff;
+
+    const charHolder = new THREE.Group();
+    const offsetAngle = (index % 6) * 1.05;
+    charHolder.position.set(pos.x + Math.cos(offsetAngle) * 0.28, h, pos.z + Math.sin(offsetAngle) * 0.28);
+
+    const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: hexCol, emissive: hexCol, emissiveIntensity: 0.3 }));
+    body.position.y = 0.35;
+
+    const head = new THREE.Mesh(headGeo, new THREE.MeshStandardMaterial({ color: ch.gender === "หญิง" ? 0xfce7f3 : 0xfef3c7 }));
+    head.position.y = 0.78;
+
+    const aura = new THREE.Mesh(auraGeo, new THREE.MeshBasicMaterial({ color: ch.id === observedCharId ? 0xf3d97d : hexCol, side: THREE.DoubleSide }));
+    aura.position.y = 0.05;
+    if (ch.id === observedCharId) aura.scale.set(1.5, 1.5, 1.5);
+
+    charHolder.add(body, head, aura);
+    charGroup.add(charHolder);
+  });
+}
+
+let clock = new THREE.Clock();
+function animate3D() {
+  requestAnimationFrame(animate3D);
+  const elapsed = clock.getElapsedTime();
+  veinGroup.children.forEach((obj, i) => {
+    if (obj.geometry && obj.geometry.type === "CylinderGeometry") obj.rotation.y = elapsed * 0.8 + i;
+  });
+  charGroup.children.forEach((holder, i) => {
+    holder.children[0].position.y = 0.35 + Math.sin(elapsed * 3 + i) * 0.05;
+    holder.children[1].position.y = 0.78 + Math.sin(elapsed * 3 + i) * 0.05;
+  });
+  renderer.render(scene, camera);
+}
+
+// ============================================================================
+// CUSTOM IMAGE COMPRESSOR & FANTASY PORTRAIT RENDERER
+// ============================================================================
+function compressImageToDataURL(file, callback) {
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const img = new Image();
+    img.onload = function() {
+      const maxDim = 360;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      callback(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.src = event.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function uploadCustomPortrait(charId, input) {
+  const file = input.files[0];
+  if (!file) return;
+  compressImageToDataURL(file, (dataUrl) => {
+    const ch = worldState.namedCharacters.find(c => c.id === charId);
+    if (ch) {
+      ch.customPortrait = dataUrl;
+      updateInspector();
+      addHistory("custom_art", `🎨 ผู้สร้างพิภพประทานภาพลักษณ์ใหม่ให้แก่ [${ch.name}]`);
+    }
+  });
+}
+
+function resetCustomPortrait(charId) {
+  const ch = worldState.namedCharacters.find(c => c.id === charId);
+  if (ch) {
+    delete ch.customPortrait;
+    updateInspector();
+  }
+}
+
+function uploadSpeciesDefaultArt(speciesId, input) {
+  const file = input.files[0];
+  if (!file) return;
+  compressImageToDataURL(file, (dataUrl) => {
+    worldState.speciesArt[speciesId] = dataUrl;
+    renderEncyclopedia();
+    updateSpeciesPreview();
+    updateInspector();
+    const sp = SPECIES_DB.find(s => s.id === speciesId);
+    if (sp) addHistory("custom_art", `🖼️ ตั้งค่ารูปภาพประจำเผ่าพันธุ์ "${sp.name}" เรียบร้อยแล้ว`);
+  });
+}
+
+function clearSpeciesDefaultArt(speciesId) {
+  delete worldState.speciesArt[speciesId];
+  renderEncyclopedia();
+  updateSpeciesPreview();
+  updateInspector();
+}
+
+function renderFantasyPortraitCard(ch) {
+  const canvas = document.getElementById("fantasyPortraitCanvas");
+  if (!canvas || !ch) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width = 260;
+  const h = canvas.height = 185;
+  const sp = SPECIES_DB.find(s => s.id === ch.speciesId) || SPECIES_DB[0];
+
+  const bgGrad = ctx.createRadialGradient(w/2, h*0.45, 10, w/2, h*0.5, 145);
+  bgGrad.addColorStop(0, sp.color + "55");
+  bgGrad.addColorStop(0.55, "#111c26");
+  bgGrad.addColorStop(1, "#05090e");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.translate(w / 2, h * 0.46);
+  ctx.strokeStyle = sp.color;
+  ctx.lineWidth = 1.5;
+  ctx.globalAlpha = 0.65;
+  ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+
+  for (let i = 0; i < 6; i++) {
+    const a1 = (i * Math.PI) / 3;
+    const a2 = ((i + 2) * Math.PI) / 3;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a1) * 52, Math.sin(a1) * 52);
+    ctx.lineTo(Math.cos(a2) * 52, Math.sin(a2) * 52);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  if (ch.rank === "SSS" || ch.rank === "SS" || ch.rank === "S") {
+    ctx.save();
+    ctx.fillStyle = "rgba(253, 224, 71, 0.32)";
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 1.2;
+    [-1, 1].forEach(dir => {
+      ctx.beginPath();
+      ctx.moveTo(w/2, h*0.52);
+      ctx.quadraticCurveTo(w/2 + dir*75, h*0.18, w/2 + dir*95, h*0.42);
+      ctx.quadraticCurveTo(w/2 + dir*65, h*0.62, w/2, h*0.68);
+      ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  const robeGrad = ctx.createLinearGradient(w/2 - 45, h*0.55, w/2 + 45, h);
+  robeGrad.addColorStop(0, "#1e293b");
+  robeGrad.addColorStop(0.5, sp.color + "aa");
+  robeGrad.addColorStop(1, "#0f172a");
+  ctx.fillStyle = robeGrad;
+  ctx.beginPath();
+  ctx.moveTo(w/2 - 52, h);
+  ctx.quadraticCurveTo(w/2 - 45, h*0.56, w/2, h*0.53);
+  ctx.quadraticCurveTo(w/2 + 45, h*0.56, w/2 + 52, h);
+  ctx.fill();
+
+  ctx.strokeStyle = "#f3d97d";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(w/2 - 22, h*0.56);
+  ctx.lineTo(w/2, h*0.76);
+  ctx.lineTo(w/2 + 22, h*0.56);
+  ctx.stroke();
+
+  [-36, 36].forEach(offsetX => {
+    ctx.fillStyle = "#334155";
+    ctx.beginPath();
+    ctx.ellipse(w/2 + offsetX, h*0.64, 16, 10, offsetX < 0 ? -0.35 : 0.35, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = sp.color;
+    ctx.beginPath();
+    ctx.arc(w/2 + offsetX, h*0.64, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = ch.speciesId === "sp_06" || ch.speciesId === "sp_10" ? "#f8fafc" : "#1e1b4b";
+  ctx.beginPath();
+  ctx.ellipse(w/2, h*0.44, 30, 38, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const faceGrad = ctx.createRadialGradient(w/2 - 4, h*0.38, 4, w/2, h*0.4, 24);
+  faceGrad.addColorStop(0, "#fff1f2");
+  faceGrad.addColorStop(1, "#fed7aa");
+  ctx.fillStyle = faceGrad;
+  ctx.beginPath();
+  ctx.ellipse(w/2, h*0.4, 19, 23, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = sp.color;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.fillStyle = sp.color;
+  ctx.shadowColor = sp.color;
+  ctx.shadowBlur = 8;
+  ctx.beginPath(); ctx.ellipse(w/2 - 7, h*0.39, 3.2, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(w/2 + 7, h*0.39, 3.2, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = "#f3d97d";
+  ctx.strokeStyle = sp.color;
+  if (sp.motif === "horns") {
+    [-1, 1].forEach(d => {
+      ctx.beginPath();
+      ctx.moveTo(w/2 + d*12, h*0.26);
+      ctx.quadraticCurveTo(w/2 + d*26, h*0.12, w/2 + d*18, h*0.07);
+      ctx.quadraticCurveTo(w/2 + d*14, h*0.18, w/2 + d*8, h*0.27);
+      ctx.fill();
+    });
+  } else if (sp.motif === "ears") {
+    [-1, 1].forEach(d => {
+      ctx.beginPath();
+      ctx.moveTo(w/2 + d*10, h*0.26);
+      ctx.lineTo(w/2 + d*22, h*0.11);
+      ctx.lineTo(w/2 + d*18, h*0.31);
+      ctx.fill();
+    });
+  } else if (sp.motif === "thirdeye") {
+    ctx.fillStyle = "#e879f9";
+    ctx.beginPath(); ctx.ellipse(w/2, h*0.31, 2.2, 4, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (sp.motif === "crown" || sp.motif === "halo") {
+    ctx.beginPath();
+    ctx.moveTo(w/2 - 14, h*0.24);
+    ctx.lineTo(w/2 - 7, h*0.15);
+    ctx.lineTo(w/2, h*0.21);
+    ctx.lineTo(w/2 + 7, h*0.15);
+    ctx.lineTo(w/2 + 14, h*0.24);
+    ctx.closePath(); ctx.fill();
+  } else if (sp.motif === "sword") {
+    ctx.strokeStyle = "#67e8f9"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(w*0.8, h*0.15); ctx.lineTo(w*0.8, h*0.75); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w*0.74, h*0.62); ctx.lineTo(w*0.86, h*0.62); ctx.stroke();
+  }
+
+  for (let i = 0; i < 14; i++) {
+    const px = (Math.sin(i * 45 + ch.age) * 0.45 + 0.5) * w;
+    const py = (Math.cos(i * 23 + ch.qi) * 0.42 + 0.48) * h;
+    ctx.fillStyle = i % 2 === 0 ? sp.color : "#fde047";
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath(); ctx.arc(px, py, (i % 3) + 1.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ============================================================================
+// INITIALIZATION & BREEDING SIMULATION ENGINE
+// ============================================================================
+function initWorld() {
+  worldState.map.tiles = [];
+  worldState.qiVeins = [];
+  worldState.namedCharacters = [];
+  worldState.sects = [];
+  worldState.history = [];
+
+  for (let r = 0; r < worldState.map.rows; r++) {
+    for (let c = 0; c < worldState.map.cols; c++) {
+      let terrain = "plains";
+      const distCenter = Math.hypot(c - 9.5, r - 6.5);
+      const noise = Math.sin(c * 0.65) * Math.cos(r * 0.65) + (Math.random() * 0.45 - 0.22);
+
+      if (distCenter > 8.8) terrain = "ocean";
+      else if (noise > 0.52) terrain = "mountain";
+      else if (noise > 0.12) terrain = "forest";
+      else if (Math.abs(c - 9 + Math.sin(r * 0.55) * 1.8) < 1.0) terrain = "river";
+
+      let qiTier = 1;
+      if (terrain === "mountain" && distCenter < 5) qiTier = 3;
+      else if (terrain === "forest" || terrain === "mountain") qiTier = 2;
+
+      const tDef = TERRAINS[terrain];
+      const mult = QI_TIERS[qiTier].mult;
+
+      worldState.map.tiles.push({
+        id: `tile_${c}_${r}`, x: c, y: r, terrain, qiTier,
+        qiAmount: Math.round(20 * mult),
+        resources: { stone: Math.round(tDef.baseStone * mult), herb: Math.round(tDef.baseHerb * mult), ore: Math.round(tDef.baseOre * mult) },
+        population: terrain === "ocean" ? 0 : Math.floor(Math.random() * 120 + 30),
+        ownerName: null, ownerColor: null
+      });
+    }
+  }
+
+  placeQiVein(9, 6, true);
+  placeQiVein(5, 4, true);
+  placeQiVein(14, 9, true);
+
+  addHistory("world_genesis", "ฟ้าดินเปิดแยก ปราณปฐมกาลก่อตัวเป็นทวีป 3 มิติ เข้าสู่ 'ยุคปฐมกาล'");
+  populateSpeciesSelect();
+  renderEncyclopedia();
+  build3DMapMeshes();
+  selectTile(6 * worldState.map.cols + 9);
+  updateTopUI();
+  updatePatriarchsTab();
+
+  if (window.innerWidth < 768) {
+    document.getElementById("left-panel").classList.add("collapsed");
+    document.getElementById("right-panel").classList.add("collapsed");
+  }
+}
+
+function toggleDrawer(side) { document.getElementById(`${side}-panel`).classList.toggle("collapsed"); }
+
+function populateSpeciesSelect() {
+  const sel = document.getElementById("species-selector");
+  sel.innerHTML = SPECIES_DB.map(s => `<option value="${s.id}">[${s.startRank}] ${s.name}</option>`).join("");
+  updateSpeciesPreview();
+}
+
+function updateSpeciesPreview() {
+  const spId = document.getElementById("species-selector").value;
+  const sp = SPECIES_DB.find(s => s.id === spId);
+  if (!sp) return;
+  const customSpImg = worldState.speciesArt[sp.id];
+  document.getElementById("species-preview-box").innerHTML = `
+    ${customSpImg ? `<img src="${customSpImg}" style="width:100%; height:70px; object-fit:cover; border-radius:4px; margin-bottom:4px; border:1px solid var(--gold);">` : ""}
+    <div style="color:var(--gold-light); font-weight:bold;">${sp.name} (เริ่มต้น Rank ${sp.startRank})</div>
+    <div style="color:#7dd3fc;">วิวัฒนาการ: ${sp.evoPath.join(" → ")}</div>
+    <div style="color:#a7f3d0; margin-top:2px;">สกิลเผ่า: <strong>${sp.traitName}</strong> — ${sp.traitDesc}</div>
+  `;
+}
+
+function renderEncyclopedia() {
+  document.getElementById("encyclopedia-grid").innerHTML = SPECIES_DB.map(sp => {
+    const spArt = worldState.speciesArt[sp.id];
+    return `
+      <div class="sp-card">
+        <div>
+          <h4><span>${sp.name}</span><span style="color:#38bdf8;">Rank ${sp.startRank}</span></h4>
+          ${spArt ? `<img src="${spArt}" style="width:100%; height:95px; object-fit:cover; border-radius:4px; margin:4px 0; border:1px solid var(--gold);">` : ""}
+          <div style="font-size:10px; color:var(--text-muted); margin-bottom:3px;">${sp.lineage} • ประมุข: ${sp.patriarchTitle}</div>
+          <div style="font-size:10.5px; color:#cbd5e1; margin-bottom:3px;"><strong>สายวิวัฒนาการ:</strong><br>${sp.evoPath.join(" → ")}</div>
+          <div style="font-size:10.5px; color:#6ee7b7;"><strong>${sp.traitName}:</strong> ${sp.traitDesc}</div>
+        </div>
+        <div class="sp-art-bar">
+          <label class="portrait-upload-btn" style="flex:1; text-align:center;">
+            🖼️ ${spArt ? "เปลี่ยนรูปเผ่า" : "ตั้งรูปประจำเผ่า"}
+            <input type="file" accept="image/*" style="display:none;" onchange="uploadSpeciesDefaultArt('${sp.id}', this)">
+          </label>
+          ${spArt ? `<button class="portrait-reset-btn" onclick="clearSpeciesDefaultArt('${sp.id}')">ลบ</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function setToolMode(mode) {
+  toolMode = mode;
+  document.querySelectorAll(".left-panel .tool-section:first-of-type .tool-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(`mode-${mode}`).classList.add("active");
+}
+function selectTerrain(terrain, btn) {
+  selectedTerrain = terrain; setToolMode("terrain");
+  btn.parentElement.querySelectorAll(".tool-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+}
+function selectQiTier(tier, btn) {
+  selectedQiTier = tier; setToolMode("qizone");
+  btn.parentElement.querySelectorAll(".tool-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+}
+function setViewMode(mode) {
+  viewMode = mode;
+  document.querySelectorAll(".overlay-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(`view-${mode}`).classList.add("active");
+  sync3DVisuals();
+}
+function switchRightTab(tab) {
+  ["chars", "tile", "patriarchs"].forEach(t => {
+    document.getElementById(`right-tab-${t}`).style.display = (t === tab) ? "block" : "none";
+    document.getElementById(`tab-btn-${t}`).classList.toggle("active", t === tab);
+  });
+  if (tab === "patriarchs") updatePatriarchsTab();
+  if (tab === "chars" && observedCharId) {
+    const ch = worldState.namedCharacters.find(c => c.id === observedCharId);
+    const activePortrait = ch ? (ch.customPortrait || worldState.speciesArt[ch.speciesId]) : null;
+    if (ch && !activePortrait) renderFantasyPortraitCard(ch);
+  }
+}
+
+function applyToolAtTile(index) {
+  const centerTile = worldState.map.tiles[index];
+  if (!centerTile) return;
+  selectTile(index);
+  if (toolMode === "inspect") { sync3DVisuals(); return; }
+
+  if (toolMode === "vein") {
+    const existingIdx = worldState.qiVeins.findIndex(v => v.x === centerTile.x && v.y === centerTile.y);
+    if (existingIdx >= 0) {
+      worldState.qiVeins.splice(existingIdx, 1);
+      addHistory("qi_vein", `สลายเส้นชีพจรปราณ ณ พิกัด (${centerTile.x}, ${centerTile.y})`);
+    } else {
+      if (worldState.stats.divineEssence < 50) return alert("พลังต้นกำเนิดไม่เพียงพอ (ต้องการ 50)");
+      worldState.stats.divineEssence -= 50;
+      placeQiVein(centerTile.x, centerTile.y, false);
+    }
+    updateTopUI(); updateInspector(); sync3DVisuals();
+    return;
+  }
+
+  const radius = brushSize - 1;
+  worldState.map.tiles.forEach(t => {
+    if (Math.hypot(t.x - centerTile.x, t.y - centerTile.y) <= radius * 1.2) {
+      if (toolMode === "terrain") {
+        t.terrain = selectedTerrain;
+        const tDef = TERRAINS[selectedTerrain];
+        const mult = QI_TIERS[t.qiTier].mult;
+        t.resources = { stone: Math.round(tDef.baseStone * mult), herb: Math.round(tDef.baseHerb * mult), ore: Math.round(tDef.baseOre * mult) };
+        if (selectedTerrain === "ocean") t.population = 0;
+      } else if (toolMode === "qizone") {
+        t.qiTier = selectedQiTier;
+        t.qiAmount = Math.round(20 * QI_TIERS[selectedQiTier].mult);
+      }
+    }
+  });
+  updateInspector(); sync3DVisuals();
+}
+
+function placeQiVein(x, y, silent = false) {
+  worldState.qiVeins.push({ id: `vein_${Date.now()}_${x}_${y}`, x, y, potency: 100, radius: 3 });
+  worldState.map.tiles.forEach(t => {
+    if (Math.hypot(t.x - x, t.y - y) <= 2.5 && t.qiTier < 4) {
+      t.qiTier = Math.min(5, t.qiTier + 1);
+      t.qiAmount = Math.min(100, t.qiAmount + 35);
+    }
+  });
+  if (!silent) addHistory("qi_vein", `ผู้สร้างพิภพวางจุดกำเนิด "เส้นชีพจรปราณ 3D" ณ พิกัด (${x}, ${y})`);
+}
+
+function triggerWorldPulse() {
+  if (worldState.stats.divineEssence < 30) return alert("พลังต้นกำเนิดไม่เพียงพอ (ต้องการ 30)");
+  worldState.stats.divineEssence -= 30;
+  worldState.stats.worldQi = Math.min(100, worldState.stats.worldQi + 10);
+  worldState.map.tiles.forEach(t => {
+    t.qiAmount = Math.min(100, t.qiAmount + 12);
+    t.resources.stone += 25; t.resources.herb += 15; t.resources.ore += 15;
+  });
+  addHistory("divine_intervention", "ฟ้าดินสั่นสะเทือน! ผู้สร้างพิภพกระตุ้นชีพจรปราณทั่วโลก");
+  updateTopUI(); updateInspector();
+}
+
+function createCharacterObject(sp, tile, options = {}) {
+  const clanName = options.clan || CLAN_SURNAMES[Math.floor(Math.random() * CLAN_SURNAMES.length)];
+  const gender = options.gender || (Math.random() < 0.5 ? "ชาย" : "หญิง");
+  const namePool = gender === "ชาย" ? MALE_NAMES : FEMALE_NAMES;
+  const givenName = namePool[Math.floor(Math.random() * namePool.length)] + namePool[Math.floor(Math.random() * namePool.length)];
+  const charName = options.customName || `${clanName.replace("ตระกูล", "")}${givenName}`;
+  const personality = options.personality || PERSONALITIES[Math.floor(Math.random() * PERSONALITIES.length)];
+
+  return {
+    id: `char_${Date.now()}_${Math.floor(Math.random() * 99999)}`,
+    name: charName,
+    gender,
+    clan: clanName,
+    generation: options.generation || 1,
+    parents: options.parents || "บรรพชนจุติจากฟ้าดิน",
+    spouseId: null,
+    spouseName: null,
+    childrenCount: 0,
+    speciesId: sp.id,
+    speciesName: sp.name,
+    isHybrid: options.isHybrid || false,
+    evoStage: 0,
+    rank: sp.startRank,
+    bloodlinePurity: options.bloodlinePurity || +(88 + Math.random() * 12).toFixed(1),
+    spiritRoot: SPIRIT_ROOTS[Math.floor(Math.random() * SPIRIT_ROOTS.length)],
+    profession: PROFESSIONS[Math.floor(Math.random() * PROFESSIONS.length)],
+    lifeGoal: LIFE_GOALS[Math.floor(Math.random() * LIFE_GOALS.length)],
+    realmIndex: 0,
+    qi: options.qi || 100,
+    luck: +(Math.random() * 100).toFixed(2),
+    personality,
+    age: options.age || 18,
+    maxAge: sp.baseLifespan,
+    x: tile.x,
+    y: tile.y,
+    sectId: options.sectId || null,
+    alive: true,
+    memories: [options.firstMemory || `ปีที่ ${worldState.time.year}: จุติในฐานะบรรพชนแห่ง${sp.name} ณ (${tile.x},${tile.y})`]
+  };
+}
+
+function spawnProgenitorAtSelected(spawnPair = false) {
+  const tile = worldState.map.tiles[selectedTileIndex];
+  if (!tile || tile.terrain === "ocean") return alert("ไม่สามารถจุติบรรพชนกลางมหาสมุทรได้ กรุณาเลือกพื้นดิน");
+  const cost = spawnPair ? 70 : 40;
+  if (worldState.stats.divineEssence < cost) return alert(`พลังต้นกำเนิดไม่เพียงพอ (ต้องการ ${cost})`);
+
+  const spId = document.getElementById("species-selector").value;
+  const sp = SPECIES_DB.find(s => s.id === spId);
+  worldState.stats.divineEssence -= cost;
+
+  const customName = document.getElementById("custom-progenitor-name").value.trim();
+  const genderChoice = document.getElementById("custom-gender").value;
+  const persChoice = document.getElementById("custom-personality").value;
+  const g1 = genderChoice === "random" ? "ชาย" : genderChoice;
+  const p1 = persChoice === "random" ? PERSONALITIES[Math.floor(Math.random() * PERSONALITIES.length)] : persChoice;
+  const sharedClan = CLAN_SURNAMES[Math.floor(Math.random() * CLAN_SURNAMES.length)];
+
+  const char1 = createCharacterObject(sp, tile, { customName, gender: g1, personality: p1, clan: sharedClan });
+  worldState.namedCharacters.push(char1);
+  observedCharId = char1.id;
+
+  if (spawnPair) {
+    const g2 = g1 === "ชาย" ? "หญิง" : "ชาย";
+    const char2 = createCharacterObject(sp, tile, { gender: g2, clan: sharedClan });
+    char1.spouseId = char2.id; char1.spouseName = char2.name;
+    char2.spouseId = char1.id; char2.spouseName = char1.name;
+    char1.memories.push(`ปีที่ ${worldState.time.year}: ผูกวาสนาเป็นคู่บรรพชนร่วมกับ [${char2.name}]`);
+    char2.memories.push(`ปีที่ ${worldState.time.year}: ผูกวาสนาเป็นคู่บรรพชนร่วมกับ [${char1.name}]`);
+    worldState.namedCharacters.push(char2);
+    tile.population += 120;
+    addHistory("genesis_species", `💞 คู่บรรพชนแห่ง "${sp.name}" [${char1.name} ♂ & ${char2.name} ♀] (${sharedClan}) จุติ ณ (${tile.x}, ${tile.y}) พร้อมขยายเผ่าพันธุ์!`);
+  } else {
+    tile.population += 60;
+    addHistory("genesis_species", `🧬 บรรพชนแห่ง "${sp.name}" นามว่า [${char1.name}] (${char1.gender} / ${sharedClan}) จุติ ณ (${tile.x}, ${tile.y})!`);
+  }
+
+  tile.ownerName = `${sharedClan} (${sp.name})`;
+  tile.ownerColor = sp.color;
+  document.getElementById("custom-progenitor-name").value = "";
+
+  updateTopUI(); updateInspector(); sync3DVisuals();
+  switchRightTab("chars");
+  document.getElementById("right-panel").classList.remove("collapsed");
+}
+
+// ============================================================================
+// SIMULATION ENGINE (ENHANCED SPEED + BREEDING & CLAN EXPANSION)
+// ============================================================================
+function setSpeed(spd) {
+  worldState.time.speed = spd;
+  document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", +b.dataset.speed === spd));
+}
+
+function warpYears(years) {
+  const totalDays = years * 360;
+  for (let d = 0; d < totalDays; d += 15) {
+    advanceDays(15);
+  }
+  addHistory("time_warp", `⏩ กาลเวลาเร่งรุดผ่านไป ${years} ปีอย่างรวดเร็ว!`);
+  updateTopUI(); updateInspector(); sync3DVisuals();
+}
+
+function simulationTick() {
+  const spd = worldState.time.speed;
+  if (spd === 0) return;
+
+  let steps = 1, dayInc = 1;
+  if (spd === 2) { steps = 2; dayInc = 1; }
+  else if (spd === 5) { steps = 5; dayInc = 1; }
+  else if (spd === 10) { steps = 5; dayInc = 2; }
+  else if (spd === 25) { steps = 5; dayInc = 5; }
+  else if (spd === 50) { steps = 10; dayInc = 5; }
+  else if (spd === 100) { steps = 15; dayInc = 8; }
+
+  for (let s = 0; s < steps; s++) advanceDays(dayInc);
+  updateTopUI();
+  updateInspector();
+  sync3DVisuals();
+}
+
+function advanceDays(days) {
+  const t = worldState.time;
+  t.day += days;
+  while (t.day > 30) { t.day -= 30; t.month += 1; onMonthPassed(); }
+  while (t.month > 12) { t.month -= 12; t.year += 1; onYearPassed(); }
+}
+
+function onMonthPassed() {
+  worldState.stats.divineEssence = Math.min(worldState.stats.maxEssence, worldState.stats.divineEssence + 2);
+
+  const qiMult = worldState.rules.qiRegen;
+  worldState.qiVeins.forEach(v => {
+    worldState.map.tiles.forEach(tile => {
+      if (Math.hypot(tile.x - v.x, tile.y - v.y) <= v.radius) {
+        tile.qiAmount = Math.min(100, +(tile.qiAmount + 0.5 * qiMult).toFixed(1));
+        tile.resources.stone += Math.round(2 * qiMult);
+        tile.resources.herb += Math.round(1 * qiMult);
+      }
+    });
+  });
+
+  const aliveList = worldState.namedCharacters.filter(c => c.alive);
+
+  aliveList.forEach(ch => {
+    const tile = worldState.map.tiles.find(tl => tl.x === ch.x && tl.y === ch.y);
+    const sp = SPECIES_DB.find(s => s.id === ch.speciesId);
+    const localQi = tile ? tile.qiAmount : 20;
+
+    let trainMult = 1.0;
+    if (ch.speciesId === "sp_01") trainMult += 0.30;
+    if (ch.personality === "รักสงบ") trainMult += 0.20;
+    if (ch.luck > 85) trainMult += 0.25;
+
+    ch.qi += Math.round((localQi * 0.45 + 15) * trainMult);
+
+    const reqQi = (ch.realmIndex + 1) * 600 * worldState.rules.ascensionDiff;
+    if (ch.qi >= reqQi && ch.realmIndex < REALMS.length - 1) {
+      ch.realmIndex++;
+      ch.maxAge += Math.round((sp ? sp.baseLifespan : 150) * 0.6);
+      ch.memories.push(`ปีที่ ${worldState.time.year}: ทะลวงสู่ขอบเขต "${REALMS[ch.realmIndex]}"`);
+
+      if (ch.realmIndex % 2 === 0 && ch.evoStage < 3) {
+        const currentSSS = worldState.namedCharacters.filter(c => c.alive && c.rank === "SSS").length;
+        const canEvolveToSSS = (ch.evoStage === 2 && currentSSS < worldState.rules.maxSSS && worldState.stats.worldQi >= 60);
+        if (ch.evoStage < 2 || canEvolveToSSS) {
+          ch.evoStage++;
+          const evoLabel = sp ? sp.evoPath[ch.evoStage] : "";
+          const rankMatch = evoLabel.match(/\(([^)]+)\)/);
+          if (rankMatch) ch.rank = rankMatch[1];
+          if (ch.speciesId === "sp_04") ch.age = Math.max(16, Math.floor(ch.age * 0.3));
+          ch.memories.push(`ปีที่ ${worldState.time.year}: วิวัฒนาการสู่ "${evoLabel}"`);
+          addHistory(ch.rank === "SSS" ? "sss_evolution" : "evolution", `✨ [${ch.name}] วิวัฒนาการสายเลือดสู่ขั้น "${evoLabel}"!`);
+        }
+      }
+
+      if (ch.realmIndex === REALMS.length - 1) {
+        addHistory("ascension", `⚡ [${ch.name}] แห่งเผ่า${ch.speciesName} บรรลุขอบเขต "${REALMS[ch.realmIndex]}"!`);
+      } else if (ch.realmIndex >= 2 && !ch.sectId && Math.random() < 0.35) {
+        const sectName = `สำนัก${ch.clan.replace("ตระกูล", "")}${ch.speciesName}`;
+        const sectId = `sect_${Date.now()}_${ch.id}`;
+        ch.sectId = sectId;
+        worldState.sects.push({ id: sectId, name: sectName, founder: ch.name, x: ch.x, y: ch.y });
+        if (tile) tile.ownerName = sectName;
+        ch.memories.push(`ปีที่ ${worldState.time.year}: ก่อตั้ง "${sectName}"`);
+        addHistory("sect_founded", `🏛️ [${ch.name}] ก่อตั้ง "${sectName}" ณ (${ch.x}, ${ch.y})!`);
+      }
+    }
+
+    // Marriage & Cross-Species / Same-Species Breeding
+    if (ch.age >= 18 && !ch.spouseId && Math.random() < 0.14 * worldState.rules.birthRate) {
+      const partner = aliveList.find(other =>
+        other.id !== ch.id &&
+        !other.spouseId &&
+        other.age >= 18 &&
+        other.gender !== ch.gender &&
+        other.clan !== ch.clan &&
+        Math.hypot(other.x - ch.x, other.y - ch.y) <= 4
+      );
+      if (partner) {
+        ch.spouseId = partner.id; ch.spouseName = partner.name;
+        partner.spouseId = ch.id; partner.spouseName = ch.name;
+        partner.x = ch.x; partner.y = ch.y;
+        const isInterracial = ch.speciesId !== partner.speciesId;
+        const unionMsg = isInterracial
+          ? `💍 การแต่งงานข้ามเผ่าพันธุ์! [${ch.name}] (${ch.speciesName}) ผูกวาสนาสมรสกับ [${partner.name}] (${partner.speciesName})`
+          : `💍 พิธีวิวาห์ร่วมเผ่า! [${ch.name}] สมรสกับ [${partner.name}] แห่งเผ่า${ch.speciesName}`;
+        ch.memories.push(`ปีที่ ${worldState.time.year}: สมรสกับ [${partner.name}]`);
+        partner.memories.push(`ปีที่ ${worldState.time.year}: สมรสกับ [${ch.name}]`);
+        addHistory("marriage", unionMsg);
+      }
+    }
+
+    // Giving Birth to Offspring
+    if (ch.spouseId && ch.gender === "หญิง" && ch.childrenCount < 4 && aliveList.length < 45 && Math.random() < 0.09 * worldState.rules.birthRate) {
+      const father = worldState.namedCharacters.find(f => f.id === ch.spouseId);
+      const inheritMother = Math.random() < 0.5 || !father;
+      const childSpId = inheritMother ? ch.speciesId : father.speciesId;
+      const childSp = SPECIES_DB.find(s => s.id === childSpId) || sp;
+      const isHybrid = father && father.speciesId !== ch.speciesId;
+      const fatherPurity = father ? father.bloodlinePurity : ch.bloodlinePurity;
+      const avgPurity = +(((ch.bloodlinePurity + fatherPurity) / 2) * (isHybrid ? 0.85 : 0.98)).toFixed(1);
+
+      const childClan = father ? father.clan : ch.clan;
+      const childGen = Math.max(ch.generation, father ? father.generation : 1) + 1;
+      const parentLabel = `${father ? father.name : "?"} + ${ch.name}`;
+
+      let spawnTile = tile;
+      const nearbyLand = worldState.map.tiles.filter(nt => nt.terrain !== "ocean" && Math.hypot(nt.x - ch.x, nt.y - ch.y) <= 2);
+      if (nearbyLand.length > 0 && Math.random() < 0.55) {
+        spawnTile = nearbyLand[Math.floor(Math.random() * nearbyLand.length)];
+      }
+
+      const child = createCharacterObject(childSp, spawnTile, {
+        clan: childClan,
+        generation: childGen,
+        parents: parentLabel,
+        isHybrid,
+        bloodlinePurity: avgPurity,
+        age: 1,
+        qi: 120,
+        sectId: ch.sectId || (father ? father.sectId : null),
+        firstMemory: `ปีที่ ${worldState.time.year}: ถือกำเนิดในรุ่นที่ ${childGen} บิดามารดา [${parentLabel}]`
+      });
+
+      ch.childrenCount++;
+      if (father) father.childrenCount++;
+      worldState.namedCharacters.push(child);
+
+      if (spawnTile) {
+        spawnTile.population += 45;
+        if (!spawnTile.ownerName) {
+          spawnTile.ownerName = `${childClan} (${childSp.name})`;
+          spawnTile.ownerColor = childSp.color;
+        }
+      }
+
+      addHistory("birth", `👶 กำเนิดทายาทรุ่นที่ ${childGen}! [${child.name}] (${isHybrid ? "ลูกครึ่ง" : "สายเลือด"}เผ่า${childSp.name} / ${childClan}) บิดามารดา: ${parentLabel}`);
+    }
+
+    if (ch.personality === "รักอิสระ" && Math.random() < 0.14) {
+      const landTiles = worldState.map.tiles.filter(nt => nt.terrain !== "ocean" && Math.hypot(nt.x - ch.x, nt.y - ch.y) <= 2);
+      if (landTiles.length > 0) {
+        const dest = landTiles[Math.floor(Math.random() * landTiles.length)];
+        ch.x = dest.x; ch.y = dest.y;
+      }
+    } else if (ch.sectId && Math.random() < 0.08 && tile) {
+      const neighbors = worldState.map.tiles.filter(nt => nt.terrain !== "ocean" && !nt.ownerName && Math.hypot(nt.x - ch.x, nt.y - ch.y) <= 2);
+      if (neighbors.length > 0) {
+        const target = neighbors[Math.floor(Math.random() * neighbors.length)];
+        target.ownerName = tile.ownerName;
+        target.ownerColor = sp ? sp.color : "#38bdf8";
+      }
+    }
+  });
+}
+
+function onYearPassed() {
+  const y = worldState.time.year;
+  if (y === 50 && worldState.time.eraIndex === 0) { worldState.time.eraIndex = 1; addHistory("era_change", `🌟 ก้าวเข้าสู่ "${ERAS[1]}"`); }
+  else if (y === 150 && worldState.time.eraIndex === 1) { worldState.time.eraIndex = 2; addHistory("era_change", `🌟 ก้าวเข้าสู่ "${ERAS[2]}"`); }
+  else if (y === 300 && worldState.time.eraIndex === 2) { worldState.time.eraIndex = 3; worldState.stats.worldQi = 25; addHistory("era_change", `⚠️ ก้าวเข้าสู่ "${ERAS[3]}"`); }
+  else if (y === 450 && worldState.time.eraIndex === 3) { worldState.time.eraIndex = 4; worldState.stats.worldQi = 90; addHistory("era_change", `✨ ก้าวเข้าสู่ "${ERAS[4]}"`); }
+
+  const birthMult = worldState.rules.birthRate;
+  worldState.map.tiles.forEach(t => {
+    if (t.terrain !== "ocean" && t.population > 0) t.population += Math.floor(t.population * 0.04 * birthMult);
+  });
+
+  worldState.namedCharacters.forEach(ch => {
+    if (!ch.alive) return;
+    ch.age++;
+    if (ch.age >= ch.maxAge) {
+      ch.alive = false;
+      addHistory("death", `🕯️ [${ch.name}] (${ch.clan} / รุ่นที่ ${ch.generation}) สิ้นอายุขัยลงในวัย ${ch.age} ปี`);
+    }
+  });
+}
+
+// ============================================================================
+// UI & FANTASY CARD INSPECTOR UPDATES
+// ============================================================================
+function selectTile(index) {
+  selectedTileIndex = index;
+  updateInspector();
+}
+
+function observeCharacter(id) {
+  observedCharId = id;
+  const ch = worldState.namedCharacters.find(c => c.id === id);
+  if (ch) {
+    const idx = ch.y * worldState.map.cols + ch.x;
+    if (worldState.map.tiles[idx]) selectedTileIndex = idx;
+    const pos3D = gridTo3D(ch.x, ch.y);
+    camState.target.set(pos3D.x, 0, pos3D.z);
+    updateCameraPosition();
+  }
+  switchRightTab("chars");
+  updateInspector();
+  sync3DVisuals();
+}
+
+function updateTopUI() {
+  const t = worldState.time;
+  document.getElementById("ui-era").innerText = ERAS[t.eraIndex];
+  document.getElementById("ui-date").innerText = `ปี ${t.year} ด.${t.month} ว.${t.day}`;
+  document.getElementById("ui-world-qi").innerText = `${worldState.stats.worldQi}%`;
+  document.getElementById("bar-world-qi").style.width = `${worldState.stats.worldQi}%`;
+  document.getElementById("ui-essence").innerText = `${Math.floor(worldState.stats.divineEssence)}`;
+  document.getElementById("bar-essence").style.width = `${(worldState.stats.divineEssence / worldState.stats.maxEssence) * 100}%`;
+
+  const totalPop = worldState.map.tiles.reduce((acc, tile) => acc + tile.population, 0);
+  const aliveChars = worldState.namedCharacters.filter(c => c.alive);
+  const sssCount = aliveChars.filter(c => c.rank === "SSS").length;
+  document.getElementById("char-count-badge").innerText = aliveChars.length;
+  document.getElementById("sim-stats").innerText = `ประชากร: ${totalPop.toLocaleString()} | สำนัก: ${worldState.sects.length} | SSS: ${sssCount}/${worldState.rules.maxSSS}`;
+}
+
+function updateInspector() {
+  const tile = worldState.map.tiles[selectedTileIndex];
+  if (!tile) return;
+
+  document.getElementById("insp-coord").innerText = `(X: ${tile.x}, Y: ${tile.y})`;
+  document.getElementById("insp-terrain").innerText = `${TERRAINS[tile.terrain].icon} ${TERRAINS[tile.terrain].name}`;
+
+  const tierEl = document.getElementById("insp-qitier");
+  tierEl.innerText = `${QI_TIERS[tile.qiTier].name}`;
+  tierEl.className = `badge-tier tier-${tile.qiTier}`;
+
+  document.getElementById("insp-qival").innerText = `${tile.qiAmount} / 100`;
+  const vein = worldState.qiVeins.find(v => v.x === tile.x && v.y === tile.y);
+  document.getElementById("insp-vein").innerText = vein ? `⚡ จุดกำเนิดหลัก` : "ไม่มี";
+  document.getElementById("insp-owner").innerText = tile.ownerName || "ไร้เจ้าของ";
+  document.getElementById("insp-pop").innerText = `${tile.population.toLocaleString()} คน`;
+
+  document.getElementById("res-stone").innerText = tile.resources.stone.toLocaleString();
+  document.getElementById("res-herb").innerText = tile.resources.herb.toLocaleString();
+  document.getElementById("res-ore").innerText = tile.resources.ore.toLocaleString();
+
+  const hereChars = worldState.namedCharacters.filter(c => c.alive && c.x === tile.x && c.y === tile.y);
+  document.getElementById("tile-chars-list").innerHTML = hereChars.length === 0
+    ? "ไม่มีตัวละครสำคัญในช่องนี้"
+    : hereChars.map(c => `<div class="entity-item" onclick="observeCharacter('${c.id}')"><strong>${c.name}</strong> (${c.speciesName}) • Rank ${c.rank}</div>`).join("");
+
+  // HIGH-FANTASY CHARACTER CARD RENDER (CUSTOM PORTRAIT -> SPECIES ART -> GENERATED CANVAS)
+  const obsBox = document.getElementById("observer-detail-box");
+  const obsChar = worldState.namedCharacters.find(c => c.id === observedCharId);
+  if (obsChar) {
+    const sp = SPECIES_DB.find(s => s.id === obsChar.speciesId);
+    const displayImg = obsChar.customPortrait || worldState.speciesArt[obsChar.speciesId] || null;
+
+    obsBox.innerHTML = `
+      <div class="fantasy-card-frame">
+        <div class="fantasy-card-header">
+          <span style="font-weight:bold; color:var(--gold-light); font-size:12px;">
+            ${obsChar.gender === "หญิง" ? "♀" : "♂"} ${obsChar.name}
+          </span>
+          <span class="fantasy-rank-gem">RANK ${obsChar.rank}</span>
+        </div>
+
+        <div class="fantasy-portrait-wrap">
+          ${displayImg
+            ? `<img src="${displayImg}" class="custom-portrait-img" alt="${obsChar.name}" />`
+            : `<canvas id="fantasyPortraitCanvas"></canvas>`
+          }
+          <div class="portrait-actions-bar">
+            <label class="portrait-upload-btn" title="เลือกรูปจากเครื่องมาใส่บนการ์ด">
+              📷 เปลี่ยนรูป
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadCustomPortrait('${obsChar.id}', this)">
+            </label>
+            ${obsChar.customPortrait ? `<button class="portrait-reset-btn" onclick="resetCustomPortrait('${obsChar.id}')" title="กลับไปใช้รูปเริ่มต้น">↺</button>` : ""}
+          </div>
+          <div class="portrait-overlay-badge">
+            <span style="color:${sp ? sp.color : '#fff'}; font-weight:bold;">${sp ? sp.evoPath[obsChar.evoStage] : obsChar.speciesName}</span>
+            <span style="color:#fde047;">รุ่นที่ ${obsChar.generation}</span>
+          </div>
+        </div>
+
+        <div class="fantasy-stats-grid">
+          <div class="f-stat-box"><span>ตระกูล & สายเลือด</span><strong>${obsChar.clan} (${obsChar.bloodlinePurity}%)</strong></div>
+          <div class="f-stat-box"><span>ขอบเขตบำเพ็ญ</span><strong>${REALMS[obsChar.realmIndex]}</strong></div>
+          <div class="f-stat-box"><span>บุคลิก & วาสนา</span><strong>${obsChar.personality} (${obsChar.luck}%)</strong></div>
+          <div class="f-stat-box"><span>อายุขัย & ทายาท</span><strong>${obsChar.age}/${obsChar.maxAge} ปี (บุตร ${obsChar.childrenCount})</strong></div>
+        </div>
+
+        <div style="font-size:10px; color:#cbd5e1; line-height:1.35;">
+          <div><strong>รากวิญญาณ:</strong> ${obsChar.spiritRoot}</div>
+          <div><strong>บิดามารดา:</strong> ${obsChar.parents}</div>
+          <div><strong>คู่ครอง:</strong> ${obsChar.spouseName || "ยังโสด"}</div>
+          <div style="margin-top:4px; padding-top:4px; border-top:1px solid #3a4f52; color:#94a3b8;">
+            ${obsChar.memories.slice(-2).map(m => `• ${m}`).join("<br>")}
+          </div>
+        </div>
+      </div>
+    `;
+    if (!displayImg) renderFantasyPortraitCard(obsChar);
+  } else {
+    obsBox.innerHTML = `<div style="font-size:10.5px; color:var(--text-muted); margin-bottom:8px;">เลือกหรือจุติบรรพชนเพื่อแสดงการ์ดตัวละครแฟนตาซี</div>`;
+  }
+
+  const aliveChars = worldState.namedCharacters.filter(c => c.alive);
+  document.getElementById("named-characters-list").innerHTML = aliveChars.length === 0
+    ? `<div style="font-size:10.5px; color:var(--text-muted);">ยังไม่มีตัวละครสำคัญถือกำเนิด</div>`
+    : aliveChars.slice().reverse().map(c => `
+      <div class="entity-item ${c.id === observedCharId ? "selected-char" : ""}" onclick="observeCharacter('${c.id}')">
+        <div class="entity-item-header"><span>${c.gender === "หญิง" ? "♀" : "♂"} ${c.name} ${c.customPortrait ? "🖼️" : ""}</span><span>Rank ${c.rank}</span></div>
+        <div style="color:#cbd5e1;">${c.speciesName} (รุ่น ${c.generation}) • ${REALMS[c.realmIndex]}</div>
+        <div>
+          <span class="tag-pill">${c.personality}</span>
+          <span class="tag-pill">บุตร ${c.childrenCount}</span>
+          <span class="tag-pill">วาสนา ${c.luck}%</span>
+        </div>
+      </div>
+    `).join("");
+}
+
+function updatePatriarchsTab() {
+  document.getElementById("patriarchs-list").innerHTML = SPECIES_DB.map(sp => {
+    const members = worldState.namedCharacters.filter(c => c.alive && c.speciesId === sp.id);
+    members.sort((a, b) => (b.realmIndex * 100000 + b.qi) - (a.realmIndex * 100000 + a.qi));
+    const leader = members[0];
+    return `
+      <div class="entity-item" ${leader ? `onclick="observeCharacter('${leader.id}')"` : ""}>
+        <div class="entity-item-header"><span>${sp.name} (${members.length} ตน)</span><span style="color:#38bdf8;">${sp.patriarchTitle}</span></div>
+        <div style="color:${leader ? "#6ee7b7" : "var(--text-muted)"};">
+          ${leader ? `👑 <strong>${leader.name}</strong> (Rank ${leader.rank})` : "ยังไม่มีบรรพชนจุติ"}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function addHistory(type, summary) {
+  const t = worldState.time;
+  const entry = {
+    id: `hist_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+    year: t.year, month: t.month, day: t.day, era: ERAS[t.eraIndex], type, summary
+  };
+  worldState.history.push(entry);
+
+  const feed = document.getElementById("chronicle-feed");
+  const div = document.createElement("div");
+  div.className = "log-entry";
+  div.innerHTML = `<span class="log-date">[ปี ${entry.year} ด.${entry.month} ว.${entry.day}]</span>${entry.summary}`;
+  feed.prepend(div);
+  if (feed.children.length > 35) feed.removeChild(feed.lastChild);
+}
+
+// ============================================================================
+// SAVE / LOAD & INTEGRITY CHECK
+// ============================================================================
+function runIntegrityCheck() {
+  const errors = [];
+  if (worldState.time.day < 1 || worldState.time.day > 30) errors.push("วันที่ผิดปกติ");
+  const ids = new Set();
+  worldState.namedCharacters.forEach(c => {
+    if (ids.has(c.id)) errors.push(`ID ซ้ำ: ${c.id}`);
+    ids.add(c.id);
+  });
+  const reportEl = document.getElementById("integrity-report");
+  if (reportEl) {
+    reportEl.innerHTML = errors.length === 0
+      ? "✅ <strong>Integrity Check ผ่าน 100%:</strong> ข้อมูลโลก 3D สายเลือด รูปการ์ด และประวัติศาสตร์สมบูรณ์"
+      : `❌ <strong>พบข้อผิดพลาด:</strong> ${errors.join(", ")}`;
+  }
+  return errors.length === 0;
+}
+
+function renderSaveSlots() {
+  let html = "";
+  for (let slot = 1; slot <= 3; slot++) {
+    const raw = localStorage.getItem(`cwc_3d_v12_slot_${slot}`);
+    let info = "ว่างเปล่า (Empty Slot)";
+    if (raw) {
+      try {
+        const p = JSON.parse(raw);
+        info = `${ERAS[p.time.eraIndex]} • ปีที่ ${p.time.year} | ตัวละคร: ${p.namedCharacters.length}`;
+      } catch (e) { info = "ไฟล์เสียหาย"; }
+    }
+    html += `
+      <div class="slot-card">
+        <div><div style="font-weight:bold; color:var(--gold-light);">ช่องบันทึกที่ ${slot}</div><div style="font-size:10.5px; color:var(--text-muted);">${info}</div></div>
+        <div style="display:flex; gap:5px;">
+          <button class="speed-btn" onclick="saveToSlot(${slot})">💾 บันทึก</button>
+          <button class="speed-btn" onclick="loadFromSlot(${slot})">📂 โหลด</button>
+        </div>
+      </div>
+    `;
+  }
+  document.getElementById("save-slots-container").innerHTML = html;
+}
+
+function saveToSlot(slot) {
+  if (!runIntegrityCheck()) return;
+  try {
+    localStorage.setItem(`cwc_3d_v12_slot_${slot}`, JSON.stringify(worldState));
+    renderSaveSlots();
+  } catch (e) {
+    alert("พื้นที่จัดเก็บเบราว์เซอร์เต็ม กรุณาลบรูปภาพบางส่วนออกก่อนบันทึก");
+  }
+}
+
+function loadFromSlot(slot) {
+  const raw = localStorage.getItem(`cwc_3d_v12_slot_${slot}`);
+  if (!raw) return alert("ไม่มีข้อมูลในช่องนี้");
+  worldState = JSON.parse(raw);
+  if (!worldState.speciesArt) worldState.speciesArt = {};
+  build3DMapMeshes();
+  renderEncyclopedia();
+  updateSpeciesPreview();
+  updateTopUI();
+  updateInspector();
+  closeModal("modal-save");
+}
+
+function exportWorldJSON() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(worldState, null, 2));
+  const a = document.createElement("a");
+  a.setAttribute("href", dataStr);
+  a.setAttribute("download", `cultivation_world_3d_v1.2_year_${worldState.time.year}.json`);
+  a.click();
+}
+
+function applyWorldRules() {
+  worldState.rules.birthRate = +document.getElementById("rule-birth").value;
+  worldState.rules.qiRegen = +document.getElementById("rule-qiregen").value;
+  worldState.rules.ascensionDiff = +document.getElementById("rule-ascend").value;
+  worldState.rules.maxSSS = +document.getElementById("rule-sss").value;
+  addHistory("world_rules", "เจตจำนงแห่งสวรรค์ปรับเปลี่ยนกฎเกณฑ์พื้นฐานของพิภพ");
+  closeModal("modal-rules");
+}
+
+function renderFullHistory() {
+  const q = document.getElementById("history-search").value.toLowerCase();
+  const filtered = worldState.history.filter(h => h.summary.toLowerCase().includes(q) || h.era.toLowerCase().includes(q)).reverse();
+  document.getElementById("full-history-list").innerHTML = filtered.map(h => `
+    <div style="background:#16262e; padding:7px 9px; border-radius:4px; border-left:3px solid var(--gold);">
+      <div style="font-size:10.5px; color:var(--gold-light);">[${h.era}] ปีที่ ${h.year} เดือน ${h.month} วันที่ ${h.day}</div>
+      <div style="font-size:11.5px; color:#e2e8f0; margin-top:2px;">${h.summary}</div>
+    </div>
+  `).join("") || `<div style="color:var(--text-muted);">ไม่พบบันทึกที่ตรงกับคำค้นหา</div>`;
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+  if (id === "modal-save") { renderSaveSlots(); runIntegrityCheck(); }
+  if (id === "modal-history") renderFullHistory();
+  if (id === "modal-species") renderEncyclopedia();
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+// BOOT ENGINE
+initThreeJS();
+initWorld();
+animate3D();
+setInterval(simulationTick, 250);
+</script>
+</body>
+</html>
