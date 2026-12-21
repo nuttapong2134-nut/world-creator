@@ -1,247 +1,103 @@
 <!doctype html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WORLD CREATOR — Prototype 0.5</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a2a">
+<title>ผู้สร้างพิภพเทพเซียน — Prototype 0.8</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:rgba(12,20,34,.92);--line:#314158;--gold:#e8c879;--muted:#aab7c8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef3fa;font:14px/1.45 system-ui,"Noto Sans Thai",sans-serif;overflow:hidden}
-#game{position:fixed;inset:0}canvas{display:block}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px);box-shadow:0 8px 30px #0005}
-#top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;pointer-events:none}
-#brand{padding:10px 14px;pointer-events:auto}#brand b{color:var(--gold);letter-spacing:.08em}
-#stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.stat{padding:8px 11px;min-width:100px;text-align:center}
-.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:14px}
-#left{position:fixed;left:12px;top:88px;width:210px;padding:12px}
-#right{position:fixed;right:12px;top:88px;width:275px;padding:14px;max-height:calc(100vh - 110px);overflow:auto}
-h3{margin:0 0 10px;color:var(--gold);font-size:15px}p{margin:6px 0;color:var(--muted)}
-button{background:#26364d;border:1px solid #49617e;color:#f4f7fb;border-radius:8px;padding:9px 10px;cursor:pointer;font:inherit}
-button:hover{background:#344b68}button.primary{background:#80652f;border-color:#c39d4e;color:#fff}
-button:disabled{opacity:.45;cursor:not-allowed}.stack{display:grid;gap:7px}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-#creatureList{display:grid;gap:5px;margin-top:8px}.creature{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px}
-.creature.active{border-color:var(--gold);background:#4c4029}
-#details{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.bar{height:7px;background:#263448;border-radius:9px;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:#78b98a}
-.tag{display:inline-block;border:1px solid #52647b;border-radius:20px;padding:2px 7px;color:#d6e0eb;font-size:11px;margin:2px}
-#hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 13px;color:#d8e2ef;font-size:12px;white-space:nowrap}
-#toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:#15253a;border:1px solid #52647b;padding:9px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
-#toast.show{opacity:1}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0b1220;z-index:5}
-@media(max-width:760px){#top{align-items:flex-start}#brand{font-size:11px}.stat{min-width:65px;padding:6px}#left{top:auto;bottom:55px;width:155px;max-height:42vh;overflow:auto;padding:8px}#right{top:auto;bottom:55px;right:8px;width:calc(100% - 175px);max-height:48vh;padding:9px}#hint{font-size:10px;bottom:7px}.stat strong{font-size:11px}}
-</style>
-</head>
+:root{--bg:#0b1422;--panel:#142238;--panel2:#1b2d46;--line:#344b68;--gold:#e9c879;--muted:#a9bbcf;--text:#edf4fc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#203653,#09111d 70%);color:var(--text);font:14px/1.45 system-ui,"Noto Sans Thai",sans-serif}
+button,select{font:inherit;color:var(--text);background:#263d59;border:1px solid #49617d;border-radius:9px;padding:9px;cursor:pointer}button:active{transform:scale(.98)}button.active,.primary{background:#70582b;border-color:var(--gold)}button:disabled{opacity:.4}
+header{position:sticky;top:0;z-index:5;background:#0d1929ed;border-bottom:1px solid var(--line);padding:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--gold);letter-spacing:.04em;margin-right:auto}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:400}
+.metrics{display:flex;gap:6px;flex-wrap:wrap}.metric{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:76px;text-align:center}.metric small{display:block;color:var(--muted);font-size:10px}.metric b{font-size:12px}
+main{display:grid;grid-template-columns:190px minmax(260px,1fr) 245px;gap:9px;padding:9px;max-width:1600px;margin:auto}
+.panel{background:linear-gradient(145deg,#172942f2,#101d30f2);border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0;box-shadow:0 8px 25px #0003}
+h2{font-size:14px;color:var(--gold);margin:0 0 9px}h3{font-size:12px;color:#dce8f5;margin:12px 0 6px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools button{font-size:12px;padding:8px 5px}.tools button.wide{grid-column:1/-1}
+.controlrow{display:flex;gap:5px;flex-wrap:wrap}.controlrow button{flex:1;font-size:11px;padding:7px 4px}
+select{width:100%;margin:4px 0 8px}.muted{color:var(--muted);font-size:11px}
+#mapwrap{overflow:auto;touch-action:pan-x pan-y;max-height:calc(100vh - 205px);min-height:380px;background:#091321;border-radius:9px;border:1px solid #3a526d;padding:5px}
+#worldmap{display:grid;grid-template-columns:repeat(32,minmax(17px,1fr));gap:2px;min-width:620px;transform-origin:top left}
+.tile{aspect-ratio:1;border:1px solid #ffffff17;border-radius:3px;padding:0;min-width:0;position:relative}
+.tile.selected{outline:2px solid #fff;z-index:1}.tile.vein:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:#fff6a6;text-shadow:0 0 5px #fff;font-size:12px}
+.mountain{background:#737d89}.river{background:#277fa4}.forest{background:#326c4c}.sea{background:#16476f}.plain{background:#9a9254}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:7px}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
+#inspect{font-size:12px;line-height:1.8}.kv{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff12;gap:8px}.kv span:first-child{color:var(--muted)}
+#chronicle{grid-column:1/-1}.events{display:flex;gap:8px;overflow:auto;white-space:nowrap;padding-bottom:4px}.event{background:#0d1a2b;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px;min-width:220px}
+footer{padding:0 10px 12px;text-align:center;color:var(--muted);font-size:10px}
+.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#243b57;border:1px solid var(--gold);border-radius:10px;padding:9px 14px;z-index:10;display:none;max-width:90%;text-align:center}
+@media(max-width:850px){main{grid-template-columns:1fr 1fr}.left{grid-column:1}.center{grid-column:1/-1;grid-row:1}.right{grid-column:2;grid-row:2}#chronicle{grid-column:1/-1}#mapwrap{max-height:55vh;min-height:300px}.metrics{width:100%;order:3}.brand{font-size:13px}}
+@media(max-width:520px){header{gap:5px;padding:6px}.metric{flex:1;min-width:65px;padding:4px}.metric b{font-size:10px}.brand{width:100%}main{display:flex;flex-direction:column;padding:6px}.center{order:0}.left{order:1}.right{order:2}#chronicle{order:3}.tools{grid-template-columns:repeat(3,1fr)}.tools button{font-size:11px}.panel{padding:9px}#mapwrap{min-height:290px;max-height:48vh}}
+</style></head>
 <body>
-<div id="game"></div>
-<div id="loading"><div>กำลังสร้างโลกใบแรก…</div></div>
-<div id="top">
- <div id="brand" class="panel"><b>WORLD CREATOR</b><div style="color:#aab7c8;font-size:11px">กำเนิดโลกแห่งเซียน · Prototype 0.5</div></div>
- <div id="stats">
-  <div class="panel stat"><small>อายุโลก</small><strong id="worldAge">วันที่ 1</strong></div>
-  <div class="panel stat"><small>ประชากร</small><strong id="population">0</strong></div>
-  <div class="panel stat"><small>ขนาดโลก</small><strong id="worldSize">1 × 1</strong></div>
+<header>
+ <div class="brand">ผู้สร้างพิภพเทพเซียน <small>CULTIVATION WORLD CREATOR · PROTOTYPE 0.8</small></div>
+ <div class="metrics">
+  <div class="metric"><small>วัน / เดือน / ปี</small><b id="date">1 / 1 / 1</b></div>
+  <div class="metric"><small>ยุคสมัย</small><b id="era">ยุคปฐมกาล</b></div>
+  <div class="metric"><small>ปราณพิภพ</small><b id="worldqi">84%</b></div>
+  <div class="metric"><small>พลังต้นกำเนิด</small><b id="essence">450 / 500</b></div>
  </div>
-</div>
-<aside id="left" class="panel">
- <h3>อำนาจผู้สร้าง</h3>
- <div class="stack">
-  <button class="primary" id="spawn">＋ สร้างสิ่งมีชีวิต</button>
-  <button id="gift">✧ มอบพรแห่งปราณ</button>
-  <button id="teach">📜 มอบตำราวิชา</button>
-  <button id="artifact">🔮 มอบของวิเศษ</button>
-  <button id="sect">🏯 ก่อตั้งสำนักเซียน</button>
-  <button id="disciple">📖 ฝากตัวเป็นศิษย์</button>
-  <button id="chronicle">📜 ประวัติศาสตร์โลก</button>
-  <button id="village">🏘️ สร้างหมู่บ้าน</button>
-  <button id="job">🧰 กำหนดอาชีพ</button>
-  <button id="expand">◎ ขยายโลก</button>
-  <button id="pause">Ⅱ หยุดเวลา</button>
-  <div class="row"><button id="slower">− ความเร็ว</button><button id="faster">＋ ความเร็ว</button></div>
-  <div class="row"><button id="save">บันทึก</button><button id="load">โหลด</button></div>
- </div>
- <p style="font-size:11px;margin-top:10px">เลือกสิ่งมีชีวิตเพื่อมอบพร ตำราวิชา ของวิเศษ และดูประวัติ</p>
- <h3 style="margin-top:12px">ประชากร</h3>
- <div id="creatureList"></div>
-</aside>
-<aside id="right" class="panel">
- <h3>สารบัญโลก</h3>
- <p>คลิกสิ่งมีชีวิตบนพื้นโลก หรือเลือกรายชื่อเพื่อดูรายละเอียด</p>
- <div id="details"><span class="tag">ยังไม่ได้เลือกสิ่งมีชีวิต</span></div>
-  <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><h3>คลังทรัพยากร</h3><div id="resources" style="font-size:12px;color:#d5e0ed"></div><div class="row" style="margin-top:7px"><button id="trade">⇄ แลกเปลี่ยนสินค้า</button><button id="grant">＋ มอบเสบียง</button></div></div>
-  <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><h3>สำนักและอารยธรรม</h3><div id="society" style="font-size:12px;color:#b9c7d8">ยังไม่มีสำนัก</div></div>
- <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">
-  <h3>บันทึกโลก</h3><div id="log" style="font-size:12px;color:#b9c7d8">โลกใบใหม่ถือกำเนิดขึ้นแล้ว</div>
- </div>
-</aside>
-<div id="hint" class="panel">ลากเมาส์เพื่อหมุนโลก · ล้อเมาส์เพื่อซูม · คลิกสิ่งมีชีวิตเพื่อเลือก</div>
-<div id="toast"></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module">
-const loading=document.querySelector('#loading');
-async function boot(){
-let THREE, OrbitControls;
-try {
-  THREE = await import('three');
-  ({ OrbitControls } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'));
-} catch (err) {
-  loading.innerHTML = '<div style="max-width:320px;padding:22px;text-align:center;line-height:1.7"><b style="color:#e8c879">โหลดระบบ 3D ไม่สำเร็จ</b><br>กรุณาเปิดเกมผ่านเว็บไซต์ (HTTPS) และตรวจสอบอินเทอร์เน็ต จากนั้นรีเฟรชหน้าเว็บ<br><small style="color:#aab7c8">ไม่รองรับการเปิด index.html โดยตรงจาก ZIP</small></div>';
-  console.error(err);
-  return;
-}
-try {
-const mount=document.querySelector('#game');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9ab7c7); scene.fog=new THREE.Fog(0x9ab7c7,28,75);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,180); camera.position.set(15,17,20);
-const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; mount.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,0,0); controls.enableDamping=true; controls.maxPolarAngle=Math.PI*.48; controls.minDistance=7; controls.maxDistance=48;
-scene.add(new THREE.HemisphereLight(0xdceeff,0x53613c,2));
-const sun=new THREE.DirectionalLight(0xffedcf,2.2); sun.position.set(-10,20,12); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
-const world=new THREE.Group();scene.add(world);
-const groundMat=new THREE.MeshStandardMaterial({color:0x638b58,roughness:1});
-let worldRadius=9,worldDay=1,speed=1,paused=false,selected=null,creatures=[],objects=[];
-const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-const names=['อวิ๋นหลง','หลินเยว่','เฟิงอี้','ชิงหลาน','เทียนหมิง','ไป๋เหอ','มู่เฉิน','ซูเหยา','จื่อหาน','เยว่ซิน','เฉินเฟย','หลิงซี','หานอวี้','เซวียนจื่อ','อวี้หลิง'];
-const species=['มนุษย์แรกกำเนิด','ภูตพฤกษา','สัตว์วิญญาณ'];
-const memories=[];
-const sects=[]; const worldHistory=[]; const villages=[]; let nextLifeId=1;
-const resources={food:30,wood:20,stone:12,herbs:8,coin:15};
-function renderResources(){const el=document.querySelector('#resources');if(!el)return;el.innerHTML=`🍚 อาหาร: <b>${Math.floor(resources.food)}</b>　🪵 ไม้: <b>${Math.floor(resources.wood)}</b><br>🪨 หิน: <b>${Math.floor(resources.stone)}</b>　🌿 สมุนไพร: <b>${Math.floor(resources.herbs)}</b><br>🪙 เหรียญ: <b>${Math.floor(resources.coin)}</b>`;}
-function terrainHeight(x,z){return Math.sin(x*.42)*.42+Math.cos(z*.36)*.35+Math.sin((x+z)*.25)*.22;}
-function makeTerrain(){
- const geo=new THREE.PlaneGeometry(worldRadius*2,worldRadius*2,70,70);geo.rotateX(-Math.PI/2);
- const p=geo.attributes.position;
- for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,terrainHeight(x,z));}
- geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,groundMat);mesh.receiveShadow=true;world.add(mesh);objects.push(mesh);
- const water=new THREE.Mesh(new THREE.CircleGeometry(worldRadius*.27,64),new THREE.MeshStandardMaterial({color:0x4f9eb5,roughness:.25,metalness:.1,transparent:true,opacity:.85}));
- water.rotation.x=-Math.PI/2;water.position.set(2,.05,-2);world.add(water);
- const edge=new THREE.Mesh(new THREE.CylinderGeometry(worldRadius*1.42,worldRadius*1.42,.7,80,1,true),new THREE.MeshStandardMaterial({color:0x4e654b,side:THREE.DoubleSide}));edge.position.y=-.45;world.add(edge);
-}
-function tree(x,z,scale=1){
- const y=terrainHeight(x,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09*scale,.14*scale,.8*scale,7),new THREE.MeshStandardMaterial({color:0x65452d}));
- trunk.position.set(x,y+.4*scale,z);trunk.castShadow=true;world.add(trunk);
- const crown=new THREE.Mesh(new THREE.ConeGeometry(.55*scale,1.45*scale,7),new THREE.MeshStandardMaterial({color:Math.random()>.5?0x315d3b:0x477448}));
- crown.position.set(x,y+1.25*scale,z);crown.castShadow=true;world.add(crown);
-}
-function createEnvironment(){
- makeTerrain();
- for(let i=0;i<95;i++){let a=Math.random()*Math.PI*2,r=2+Math.random()*(worldRadius-2);let x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-2,z+2)>3)tree(x,z,.65+Math.random()*.65);}
- for(let i=0;i<7;i++){let x=(Math.random()-.5)*worldRadius*1.3,z=(Math.random()-.5)*worldRadius*1.3;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.5),new THREE.MeshStandardMaterial({color:0x858b83,roughness:1}));rock.position.set(x,terrainHeight(x,z)+.25,z);rock.scale.y=.7;rock.castShadow=true;world.add(rock);}
-}
-function createCreature(kind){
- const index=creatures.length;const name=names[index%names.length]+(index>=names.length?' '+(Math.floor(index/names.length)+1):'');
- const group=new THREE.Group();const color=[0xd8b47b,0x77bd8b,0x8c9ee8][kind%3];
- const body=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshStandardMaterial({color,roughness:.7}));
- body.scale.set(.78,1.15,.65);body.position.y=.48;body.castShadow=true;group.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.23,14,12),new THREE.MeshStandardMaterial({color:color,roughness:.65}));head.position.set(0,.95,.03);head.castShadow=true;group.add(head);
- const eyeMat=new THREE.MeshStandardMaterial({color:0x17202a});
- for(const x of [-.085,.085]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),eyeMat);eye.position.set(x,1,.22);group.add(eye);}
- if(kind===1){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13,.4,5),new THREE.MeshStandardMaterial({color:0x4c9d5c}));leaf.position.set(0,1.25,0);group.add(leaf);}
- if(kind===2){const earMat=new THREE.MeshStandardMaterial({color:0x687ac1});for(const x of [-.16,.16]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,5),earMat);ear.position.set(x,1.17,0);group.add(ear);}}
- const a=Math.random()*Math.PI*2,r=Math.random()*worldRadius*.55;group.position.set(Math.cos(a)*r,terrainHeight(Math.cos(a)*r,Math.sin(a)*r),Math.sin(a)*r);world.add(group);
- const c={id:'life-'+Date.now()+'-'+index,name,species:species[kind%3],kind,group,body,hunger:10+Math.random()*25,energy:70+Math.random()*30,qi:kind===2?8:0,age:0,level:0,goal:null,memories:[],friends:[],giftCount:0,techniques:[],artifacts:[],alive:true,job:null,village:null};
- creatures.push(c);remember(c,'ถือกำเนิดขึ้นบนโลก');log(`${name} (${c.species}) ถือกำเนิดขึ้น`);renderList();selectCreature(c);return c;
-}
-function remember(c,message){const entry={day:worldDay,text:message};c.memories.unshift(entry);c.memories=c.memories.slice(0,8);}
-function log(t){const el=document.querySelector('#log');el.innerHTML=`<div>วันที่ ${worldDay}: ${t}</div>`+el.innerHTML;el.innerHTML=el.innerHTML.split('</div>').slice(0,5).join('</div>')+'</div>';}
-function selectCreature(c){selected=c;renderList();renderDetails();}
-function renderList(){const el=document.querySelector('#creatureList');el.innerHTML='';creatures.filter(c=>c.alive).forEach(c=>{const b=document.createElement('button');b.className='creature'+(selected===c?' active':'');b.innerHTML=`<span>${c.name}</span><small>${c.species}</small>`;b.onclick=()=>selectCreature(c);el.appendChild(b);});document.querySelector('#population').textContent=creatures.filter(c=>c.alive).length;}
-function bar(label,val){return `<div style="display:flex;justify-content:space-between"><span>${label}</span><b>${Math.round(val)}%</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,val))}%"></i></div>`;}
-function renderDetails(){
- const el=document.querySelector('#details');if(!selected){el.innerHTML='<span class="tag">ยังไม่ได้เลือกสิ่งมีชีวิต</span>';return;}
- const c=selected;const realms=['สามัญ','สัมผัสปราณ','รวบรวมปราณ','สร้างรากฐาน','แก่นทองคำ','เซียน'];el.innerHTML=`<h3 style="margin-bottom:3px">${c.name}</h3><span class="tag">${c.species}</span><span class="tag">${realms[Math.min(c.level,5)]}</span>
- <p>อายุ: ${Math.floor(c.age)} วัน · พลังปราณ: ${Math.floor(c.qi)} · ${c.gender}</p><p>เผ่า/สายเลือด: ${c.tribe} · รุ่นที่ ${c.generation}</p><p>สำนัก: ${c.sect||'ยังไม่สังกัด'} · อาจารย์: ${c.master||'ไม่มี'}</p><p>อาชีพ: ${c.job||'ยังไม่มีอาชีพ'} · หมู่บ้าน: ${c.village||'พเนจร'}</p><p>ศิษย์: ${(c.disciples||[]).join('、')||'ไม่มี'}</p>
- <p><b>วิชาที่เรียนรู้</b></p><div>${c.techniques?.length?c.techniques.map(n=>`<span class="tag">${n}</span>`).join(''):'ยังไม่มีวิชา'}</div>
- <p><b>ของวิเศษที่ครอบครอง</b></p><div>${c.artifacts?.length?c.artifacts.map(n=>`<span class="tag">${n}</span>`).join(''):'ยังไม่มีของวิเศษ'}</div>${bar('พลังงาน',c.energy)}${bar('ความอิ่ม',100-c.hunger)}
- <p><b>ความสัมพันธ์</b></p><div>${c.friends.length?c.friends.map(n=>`<span class="tag">${n}</span>`).join(''):'ยังไม่มีมิตรสหาย'}</div>
- <p style="margin-top:10px"><b>ความทรงจำ</b></p>${c.memories.map(m=>`<div style="font-size:11px;color:#b9c7d8;margin:5px 0">วันที่ ${m.day} — ${m.text}</div>`).join('')||'ยังไม่มีความทรงจำ'}`;
-}
-function tick(){
- worldDay+=1;creatures.filter(c=>c.alive).forEach(c=>{
-  c.age+=1;c.hunger=Math.min(100,c.hunger+2.2);c.energy=Math.max(0,c.energy-.7);
-  if(!c.goal||c.group.position.distanceTo(c.goal)<.35){const a=Math.random()*Math.PI*2,r=Math.random()*worldRadius*.85;c.goal=new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r);}
-  const pos=c.group.position,dir=c.goal.clone().sub(pos);dir.y=0;if(dir.length()>.08){dir.normalize();pos.addScaledVector(dir,.035);c.group.rotation.y=Math.atan2(dir.x,dir.z);}
-  pos.y=terrainHeight(pos.x,pos.z);c.group.position.y=pos.y;
-  if(c.hunger>75&&Math.random()<.2){c.hunger=Math.max(15,c.hunger-24);c.energy=Math.min(100,c.energy+8);remember(c,'ออกหาอาหารและฟื้นฟูพลังงาน');}
-  if(c.energy<18&&Math.random()<.2){c.energy=55;remember(c,'พักผ่อนเพื่อฟื้นกำลัง');}
-  if(c.age%15===0&&Math.random()<.25){remember(c,'ได้เรียนรู้บางสิ่งจากโลกใบนี้');}
-  // Natural cultivation: life experience, rest and practice slowly build qi.
-  if(c.energy>35 && c.hunger<75 && c.age>2 && Math.random()<.16){
-    c.qi+=1+Math.random()*1.5;
-    if(Math.random()<.08) remember(c,'ระหว่างพัก ngồi thiền đã tự lĩnh hội một chút linh khí'.replace('พัก ngồi thiền đã tự lĩnh hội một chút linh khí','พักจิตและ tự nhiên lĩnh hộiปราณ').replace('tự nhiên lĩnh hộiปราณ','ค้นพบวิธีรวบรวมปราณด้วยตนเอง'));
-  }
-  const thresholds=[0,25,60,120,220,360];
-  while(c.level<5 && c.qi>=thresholds[c.level+1]){
-    c.level++;
-    const realmNames=['','สัมผัสปราณ','รวบรวมปราณ','สร้างรากฐาน','แก่นทองคำ','เซียน'];
-    remember(c,`ก้าวเข้าสู่ขั้น ${realmNames[c.level]} ด้วยการฝึกฝนของตนเอง`);
-    log(`${c.name} บรรลุขั้น ${realmNames[c.level]}!`);
-  }
-  // Village life: workers gradually gain experience and communities develop.
-  if(c.village && c.job && Math.random()<.12){c.energy=Math.min(100,c.energy+.4);if(Math.random()<.025)remember(c,`ทำงานเป็น${c.job}ใน${c.village}`);}
- });
- // Simple social bonds: nearby beings gradually become acquainted.
- for(let i=0;i<creatures.length;i++)for(let j=i+1;j<creatures.length;j++){const a=creatures[i],b=creatures[j];if(a.alive&&b.alive&&a.group.position.distanceTo(b.group.position)<1.1&&!a.friends.includes(b.name)&&Math.random()<.025){a.friends.push(b.name);b.friends.push(a.name);remember(a,`ได้รู้จัก ${b.name}`);remember(b,`ได้รู้จัก ${a.name}`);}}
-  // Natural reproduction: adult pairs who know one another may start a new generation.
- const adults=creatures.filter(c=>c.alive&&c.age>=18);
- for(let i=0;i<adults.length;i++)for(let j=i+1;j<adults.length;j++){
-  const a=adults[i],b=adults[j];
-  if(a.gender!==b.gender&&a.group.position.distanceTo(b.group.position)<1.25&&Math.random()<.0025&&creatures.filter(x=>x.alive).length<45){
-   const baby=createCreature(Math.random()<.5?a.kind:b.kind);baby.age=0;baby.parents=[a.name,b.name];baby.generation=Math.max(a.generation||1,b.generation||1)+1;
-   baby.tribe=(a.tribe!=='ผู้ไร้เผ่า'?a.tribe:(b.tribe!=='ผู้ไร้เผ่า'?b.tribe:'ตระกูล'+a.name));baby.lineage=baby.tribe;
-   baby.qi=Math.max(0,Math.round((a.qi+b.qi)*.08));remember(baby,`ถือกำเนิดจาก ${a.name} และ ${b.name}`);remember(a,`มีทายาทชื่อ ${baby.name}`);remember(b,`มีทายาทชื่อ ${baby.name}`);worldHistory.unshift(`วันที่ ${worldDay}: ${baby.name} เกิดจาก ${a.name} และ ${b.name}`);log(`${baby.name} รุ่นที่ ${baby.generation} ถือกำเนิด`);
-  }
- }
- // Community economy: occupations produce shared village resources; population consumes food.
- const livingNow=creatures.filter(c=>c.alive);
- if(worldDay%3===0){
-  const workers=livingNow.filter(c=>c.village&&c.job);
-  workers.forEach(c=>{
-   const gain=c.job==='เกษตรกร'?{food:3}:c.job==='ช่างไม้'?{wood:2}:c.job==='ช่างตีเหล็ก'?{coin:2,stone:1}:c.job==='หมอยา'||c.job==='ผู้รวบรวมสมุนไพร'?{herbs:2}:c.job==='นักปราชญ์'?{coin:1,herbs:1}:c.job==='ผู้พิทักษ์'?{coin:1,stone:1}:{};
-   Object.entries(gain).forEach(([k,v])=>resources[k]+=v);
-  });
-  const foodNeed=livingNow.length*.35;resources.food=Math.max(0,resources.food-foodNeed);
-  if(workers.length&&Math.random()<.18){const c=workers[Math.floor(Math.random()*workers.length)];remember(c,`ร่วมผลิตทรัพยากรให้ชุมชน${c.village}`);}
- }
- if(worldDay%10===0&&villages.length>=2){resources.coin+=2;resources.food=Math.max(0,resources.food-1);addHistory('พ่อค้าจากต่างหมู่บ้านนำสินค้าออกแลกเปลี่ยนกัน');}
- // Sects slowly attract nearby talented beings and develop a shared legacy.
- sects.forEach(sec=>{const members=creatures.filter(c=>c.alive&&c.sect===sec.name);sec.members=members.map(c=>c.name);if(members.length>=3&&worldDay%30===0){sec.rank=Math.min(5,(sec.rank||1)+1);worldHistory.unshift(`วันที่ ${worldDay}: สำนัก${sec.name} เติบโตเป็นระดับ ${sec.rank}`);}});
- if(selected)renderDetails();renderSociety();renderResources();document.querySelector('#worldAge').textContent='วันที่ '+worldDay;
-}
-function renderSociety(){const el=document.querySelector('#society');if(!el)return;const living=creatures.filter(c=>c.alive);const tribes=[...new Set(living.map(c=>c.tribe).filter(x=>x!=='ผู้ไร้เผ่า'))];el.innerHTML=`<p>ตระกูล/เผ่าที่เกิดขึ้น: ${tribes.length?tribes.join('、'):'ยังไม่มี'}</p><p>จำนวนสำนัก: ${sects.length}</p><p>จำนวนหมู่บ้าน: ${villages.length}</p>`+(villages.map(v=>`<div class="tag">หมู่บ้าน${v.name} · ${living.filter(c=>c.village===v.name).length} คน · บ้าน ${v.houses}</div>`).join('')||'ยังไม่มีหมู่บ้าน')+(sects.map(x=>`<div class="tag">สำนัก${x.name} · ระดับ ${x.rank||1} · ${living.filter(c=>c.sect===x.name).length} คน</div>`).join('')||'');}
-function addHistory(t){worldHistory.unshift(`วันที่ ${worldDay}: ${t}`);worldHistory.splice(80);log(t);}
-function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800);}
-document.querySelector('#spawn').onclick=()=>{createCreature(Math.floor(Math.random()*3));toast('กำเนิดชีวิตใหม่แล้ว');};
-document.querySelector('#gift').onclick=()=>{if(!selected){toast('กรุณาเลือกสิ่งมีชีวิตก่อน');return;}selected.qi+=30;selected.giftCount++;selected.energy=Math.min(100,selected.energy+15);remember(selected,'ได้รับพรแห่งปราณจากผู้สร้าง');log(`${selected.name} ได้รับพรแห่งปราณ`);renderDetails();toast(`มอบพรให้ ${selected.name} แล้ว`);};
-document.querySelector('#teach').onclick=()=>{if(!selected){toast('กรุณาเลือกสิ่งมีชีวิตก่อน');return;}const choices=['เคล็ดวิชาหายใจรับปราณ','ก้าวเมฆา','หมัดหินผา','วิชาฟื้นฟูชีพจร','เนตรหยั่งรู้'];const known=selected.techniques||[];const available=choices.filter(x=>!known.includes(x));if(!available.length){toast('สิ่งมีชีวิตนี้เรียนรู้ตำราทดลองครบแล้ว');return;}const choice=prompt('เลือกวิชาที่จะมอบให้:\n'+available.map((x,i)=>`${i+1}. ${x}`).join('\n')+'\nพิมพ์หมายเลข 1-'+available.length);const n=Number(choice);if(!Number.isInteger(n)||n<1||n>available.length)return;const skill=available[n-1];selected.techniques.push(skill);selected.qi+=12;remember(selected,`ได้รับตำราและเรียนรู้วิชา ${skill} จากผู้สร้าง`);log(`${selected.name} ได้รับวิชา ${skill}`);renderDetails();toast('มอบตำราวิชาเรียบร้อย');};
-document.querySelector('#artifact').onclick=()=>{if(!selected){toast('กรุณาเลือกสิ่งมีชีวิตก่อน');return;}const choices=['ยันต์คุ้มภัย','กระบี่จันทรา','ลูกแก้วรวมปราณ','แหวนเก็บสมบัติ','ผลท้อวิญญาณ'];const owned=selected.artifacts||[];const available=choices.filter(x=>!owned.includes(x));if(!available.length){toast('สิ่งมีชีวิตนี้ได้รับของวิเศษทดลองครบแล้ว');return;}const choice=prompt('เลือกของวิเศษที่จะมอบให้:\n'+available.map((x,i)=>`${i+1}. ${x}`).join('\n')+'\nพิมพ์หมายเลข 1-'+available.length);const n=Number(choice);if(!Number.isInteger(n)||n<1||n>available.length)return;const item=available[n-1];selected.artifacts.push(item);if(item==='ลูกแก้วรวมปราณ')selected.qi+=25;if(item==='ผลท้อวิญญาณ')selected.energy=Math.min(100,selected.energy+35);remember(selected,`ได้รับของวิเศษ ${item} จากผู้สร้าง`);log(`${selected.name} ได้รับของวิเศษ ${item}`);renderDetails();toast('มอบของวิเศษเรียบร้อย');};
-document.querySelector('#sect').onclick=()=>{if(!selected){toast('กรุณาเลือกผู้ก่อตั้งสำนักก่อน');return;}if(selected.sect){toast('ผู้ก่อตั้งสังกัดสำนักอยู่แล้ว');return;}let name=prompt('ตั้งชื่อสำนักเซียน:','สำนัก'+selected.name);if(!name)return;name=name.trim().slice(0,24);if(!name||sects.some(x=>x.name===name)){toast('ชื่อสำนักไม่ถูกต้องหรือซ้ำ');return;}sects.push({name,founder:selected.name,members:[selected.name],rank:1,created:worldDay});selected.sect=name;selected.disciples=selected.disciples||[];remember(selected,`ก่อตั้งสำนัก${name}`);addHistory(`${selected.name} ก่อตั้งสำนัก${name}`);renderDetails();renderSociety();toast('ก่อตั้งสำนักแล้ว');};
-document.querySelector('#disciple').onclick=()=>{if(!selected){toast('เลือกผู้ที่จะฝากตัวเป็นศิษย์ก่อน');return;}const masters=creatures.filter(c=>c.alive&&c!==selected&&c.level>=1);if(!masters.length){toast('ยังไม่มีผู้มีพลังปราณที่เหมาะเป็นอาจารย์');return;}const choice=prompt('เลือกอาจารย์:\n'+masters.map((m,i)=>`${i+1}. ${m.name} — ${m.sect||'ไร้สำนัก'}`).join('\n')+'\nพิมพ์หมายเลข');const n=Number(choice);if(!Number.isInteger(n)||n<1||n>masters.length)return;const m=masters[n-1];selected.master=m.name;m.disciples=m.disciples||[];if(!m.disciples.includes(selected.name))m.disciples.push(selected.name);if(m.sect)selected.sect=m.sect;remember(selected,`ฝากตัวเป็นศิษย์ของ ${m.name}`);remember(m,`รับ ${selected.name} เป็นศิษย์`);addHistory(`${selected.name} ฝากตัวเป็นศิษย์ของ ${m.name}`);renderDetails();renderSociety();toast('ฝากตัวเป็นศิษย์สำเร็จ');};
-function buildHouse(x,z){const y=terrainHeight(x,z);const base=new THREE.Mesh(new THREE.BoxGeometry(1.25,.75,1),new THREE.MeshStandardMaterial({color:0x9a7953}));base.position.set(x,y+.38,z);base.castShadow=true;world.add(base);const roof=new THREE.Mesh(new THREE.ConeGeometry(.95,.75,4),new THREE.MeshStandardMaterial({color:0x70463b}));roof.position.set(x,y+1.08,z);roof.rotation.y=Math.PI/4;roof.castShadow=true;world.add(roof);}
-document.querySelector('#village').onclick=()=>{if(!selected){toast('เลือกผู้ก่อตั้งหมู่บ้านก่อน');return;}if(villages.length>=5){toast('โลกทดลองสร้างหมู่บ้านได้สูงสุด 5 แห่ง');return;}const name=prompt('ตั้งชื่อหมู่บ้าน:','หมู่บ้าน'+(villages.length+1));if(!name)return;const clean=name.trim().slice(0,20);if(!clean||villages.some(v=>v.name===clean)){toast('ชื่อหมู่บ้านไม่ถูกต้องหรือซ้ำ');return;}const x=selected.group.position.x,z=selected.group.position.z;const v={name:clean,founder:selected.name,houses:3,created:worldDay};villages.push(v);selected.village=clean;for(let i=0;i<3;i++)buildHouse(x+(i-1)*1.8,z+1.8);remember(selected,`ก่อตั้ง${clean}`);addHistory(`${selected.name} ก่อตั้งหมู่บ้าน${clean}`);renderSociety();renderDetails();toast('สร้างหมู่บ้านและบ้าน 3 หลังแล้ว');};
-document.querySelector('#job').onclick=()=>{if(!selected){toast('เลือกสิ่งมีชีวิตก่อน');return;}const jobs=['เกษตรกร','ช่างไม้','ช่างตีเหล็ก','หมอยา','ผู้รวบรวมสมุนไพร','ผู้พิทักษ์','นักปราชญ์'];const menu=jobs.map((j,i)=>`${i+1}. ${j}`).join('\n');const n=prompt(`เลือกอาชีพ:\n${menu}\nพิมพ์หมายเลข`);const k=Number(n);if(!Number.isInteger(k)||k<1||k>jobs.length)return;selected.job=jobs[k-1];remember(selected,`เริ่มประกอบอาชีพ${selected.job}`);addHistory(`${selected.name} เริ่มเป็น${selected.job}`);renderDetails();toast('กำหนดอาชีพแล้ว');}
-document.querySelector('#grant').onclick=()=>{resources.food+=20;resources.wood+=10;resources.stone+=5;resources.herbs+=3;resources.coin+=5;renderResources();addHistory('ผู้สร้างมอบเสบียงเริ่มต้นให้แก่ชุมชน');toast('เติมเสบียงให้โลกแล้ว');};
-document.querySelector('#trade').onclick=()=>{const menu='เลือกแลกเปลี่ยนสินค้า\n1. อาหาร 5 หน่วย → ไม้ 3 หน่วย\n2. ไม้ 5 หน่วย → หิน 3 หน่วย\n3. สมุนไพร 3 หน่วย → เหรียญ 5 เหรียญ\n4. เหรียญ 4 เหรียญ → อาหาร 8 หน่วย';const n=Number(prompt(menu+'\nพิมพ์หมายเลข 1-4'));const deals={1:['food',5,'wood',3],2:['wood',5,'stone',3],3:['herbs',3,'coin',5],4:['coin',4,'food',8]};const d=deals[n];if(!d)return;if(resources[d[0]]<d[1]){toast('ทรัพยากรไม่เพียงพอ');return;}resources[d[0]]-=d[1];resources[d[2]]+=d[3];renderResources();addHistory(`มีการแลกเปลี่ยน ${d[1]} ${d[0]} เป็น ${d[3]} ${d[2]}`);toast('แลกเปลี่ยนสำเร็จ');};
-document.querySelector('#chronicle').onclick=()=>{const recent=worldHistory.slice(0,18);alert('ประวัติศาสตร์โลก\n\n'+(recent.length?recent.join('\n'):'โลกยังไม่มีเหตุการณ์สำคัญ'));};
-document.querySelector('#expand').onclick=()=>{worldRadius+=3;document.querySelector('#worldSize').textContent=`${Math.round(worldRadius/9)} × ${Math.round(worldRadius/9)}`;toast('ขยายขอบเขตโลกแล้ว — รุ่นทดลองขยายพื้นที่จำลอง');};
-document.querySelector('#pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ เดินเวลา':'Ⅱ หยุดเวลา';};
-document.querySelector('#faster').onclick=()=>{speed=Math.min(4,speed*2);toast('ความเร็วเวลา ×'+speed);};
-document.querySelector('#slower').onclick=()=>{speed=Math.max(.25,speed/2);toast('ความเร็วเวลา ×'+speed);};
-function save(){const data={worldDay,worldRadius,creatures:creatures.map(c=>({name:c.name,kind:c.kind,x:c.group.position.x,z:c.group.position.z,hunger:c.hunger,energy:c.energy,qi:c.qi,age:c.age,level:c.level,memories:c.memories,friends:c.friends,giftCount:c.giftCount,techniques:c.techniques||[],artifacts:c.artifacts||[],gender:c.gender,parents:c.parents||[],lineage:c.lineage,tribe:c.tribe,sect:c.sect,master:c.master,disciples:c.disciples||[],generation:c.generation,job:c.job||null,village:c.village||null})),sects,villages,worldHistory,nextLifeId,resources};localStorage.setItem('worldCreatorSave',JSON.stringify(data));toast('บันทึกโลกไว้ในเบราว์เซอร์แล้ว');}
-document.querySelector('#save').onclick=save;
-document.querySelector('#load').onclick=()=>{const raw=localStorage.getItem('worldCreatorSave');if(!raw){toast('ยังไม่มีข้อมูลบันทึก');return;}const d=JSON.parse(raw);world.clear();creatures=[];worldDay=d.worldDay;worldRadius=d.worldRadius;createEnvironment();d.creatures.forEach(x=>{const c=createCreature(x.kind);c.name=x.name;c.group.position.set(x.x,terrainHeight(x.x,x.z),x.z);Object.assign(c,{hunger:x.hunger,energy:x.energy,qi:x.qi,age:x.age,level:x.level,memories:x.memories||[],friends:x.friends||[],giftCount:x.giftCount||0,techniques:x.techniques||[],artifacts:x.artifacts||[],gender:x.gender||'ชาย',parents:x.parents||[],lineage:x.lineage||x.name,tribe:x.tribe||'ผู้ไร้เผ่า',sect:x.sect||null,master:x.master||null,disciples:x.disciples||[],generation:x.generation||1,job:x.job||null,village:x.village||null});});sects.splice(0,sects.length,...(d.sects||[]));villages.splice(0,villages.length,...(d.villages||[]));worldHistory.splice(0,worldHistory.length,...(d.worldHistory||[]));Object.assign(resources,d.resources||{});nextLifeId=d.nextLifeId||creatures.length+1;renderSociety();renderResources();document.querySelector('#worldAge').textContent='วันที่ '+worldDay;document.querySelector('#worldSize').textContent=`${Math.round(worldRadius/9)} × ${Math.round(worldRadius/9)}`;toast('โหลดโลกสำเร็จ');};
-renderer.domElement.addEventListener('pointerdown',e=>{pointer.x=(e.clientX/innerWidth)*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const targets=[];creatures.forEach(c=>c.group.traverse(o=>{if(o.isMesh){o.userData.creature=c;targets.push(o);}}));const hit=raycaster.intersectObjects(targets);if(hit.length)selectCreature(hit[0].object.userData.creature);});
-createEnvironment();createCreature(0);createCreature(1);createCreature(2);renderSociety();renderResources();
-document.querySelector('#loading').style.display='none';
-let last=performance.now(),acc=0;
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;controls.update();if(!paused){acc+=dt*speed;if(acc>.9){tick();acc=0;}}renderer.render(scene,camera);}
-requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-} catch (err) {
-  loading.innerHTML = '<div style="max-width:320px;padding:22px;text-align:center;line-height:1.7"><b style="color:#e8c879">เกิดข้อผิดพลาดขณะสร้างโลก</b><br>ลองรีเฟรชหน้าเว็บ หรือลดแท็บอื่นที่เปิดอยู่ในเบราว์เซอร์</div>';
-  console.error(err);
-}
-}
-boot();
-</script>
-</body></html>
+</header>
+<main>
+ <section class="panel left">
+  <h2>เครื่องมือผู้สร้าง</h2>
+  <h3>ภูมิประเทศ</h3><div class="tools" id="terrainTools">
+   <button data-terrain="mountain">⛰ ภูเขา</button><button data-terrain="river">≈ แม่น้ำ</button><button data-terrain="forest">♣ ป่า</button><button data-terrain="sea">🌊 ทะเล</button><button data-terrain="plain">▰ ที่ราบ</button>
+  </div>
+  <h3>ระดับปราณ</h3><select id="qiTier"><option value="1">Tier 1 · เขตสามัญ</option><option value="2">Tier 2 · เขตวิญญาณ</option><option value="3">Tier 3 · เขตศักดิ์สิทธิ์</option><option value="4" selected>Tier 4 · เขตเซียน</option><option value="5">Tier 5 · เขตบรรพกาล</option></select>
+  <div class="tools"><button id="paintQi">✧ ระบายระดับปราณ</button><button id="placeVein">✦ วางชีพจรปราณ</button><button id="eraseVein" class="wide">ลบชีพจรปราณที่เลือก</button></div>
+  <h3>มุมมองแผนที่</h3><div class="tools" id="views"><button data-view="terrain" class="active">ภูมิประเทศ</button><button data-view="qi">ระดับปราณ</button><button data-view="territory">อาณาเขต</button></div>
+  <h3>การจำลองเวลา</h3><div class="controlrow"><button id="pause">Ⅱ หยุด</button><button id="step">+1 วัน</button></div>
+  <select id="speed"><option value="1">ความเร็ว ×1</option><option value="2">ความเร็ว ×2</option><option value="5">ความเร็ว ×5</option><option value="10">ความเร็ว ×10</option><option value="50">ความเร็ว ×50</option><option value="100">ความเร็ว ×100</option></select>
+  <div class="controlrow"><button id="save">บันทึก</button><button id="load">โหลด</button><button id="reset">โลกใหม่</button></div>
+  <p class="muted">เลือกเครื่องมือแล้วแตะช่องบนแผนที่เพื่อแก้ไขโลก</p>
+ </section>
+ <section class="panel center">
+  <h2>แผนที่พิภพ · 32 × 24</h2>
+  <div class="controlrow" style="margin-bottom:7px"><button id="zoomOut">－ ซูม</button><button id="zoomIn">＋ ซูม</button><button id="centerMap">จัดกึ่งกลาง</button></div>
+  <div id="mapwrap"><div id="worldmap" aria-label="แผนที่โลก"></div></div>
+  <div class="legend"><span><i class="dot mountain"></i>ภูเขา</span><span><i class="dot river"></i>แม่น้ำ</span><span><i class="dot forest"></i>ป่า</span><span><i class="dot sea"></i>ทะเล</span><span><i class="dot plain"></i>ที่ราบ</span><span>✦ จุดชีพจรปราณ</span></div>
+ </section>
+ <section class="panel right">
+  <h2>ตรวจสอบพื้นที่ (Tile Inspector)</h2><div id="inspect"></div>
+  <h3>ข้อมูลชีพจรปราณ</h3><div id="veinInfo" class="muted">ยังไม่ได้เลือกจุดชีพจรปราณ</div>
+  <h3>ข้อมูลโลก</h3><div class="kv"><span>ขนาดแผนที่</span><b>32 × 24</b></div><div class="kv"><span>จำนวนช่อง</span><b>768</b></div><div class="kv"><span>เจ้าของพื้นที่</span><b>ยังไม่มี</b></div>
+  <h3>World Rules</h3><div class="muted">อัตราเกิด อายุขัย และโควตา SSS จะเปิดใน Phase ถัดไป</div>
+ </section>
+ <section class="panel" id="chronicle"><h2>บันทึกเหตุการณ์พิภพ (World Chronicle)</h2><div class="events" id="events"></div></section>
+</main><footer>Prototype 0.8 · Phase 1 — World Foundation · บันทึกข้อมูลในอุปกรณ์นี้</footer><div class="toast" id="toast"></div>
+<script>
+(()=>{
+const W=32,H=24,eras=['ยุคปฐมกาล','ยุคก่อกำเนิดอารยธรรม','ยุคสำนักรุ่งเรือง','ยุคปราณเหือดแห้ง','ยุคฟื้นฟูบรรพกาล'];
+const terrainNames={mountain:'ภูเขา',river:'แม่น้ำ',forest:'ป่า',sea:'ทะเล',plain:'ที่ราบ'};
+const qiNames=['','เขตสามัญ','เขตวิญญาณ','เขตศักดิ์สิทธิ์','เขตเซียน','เขตบรรพกาล'];
+let world,tool='mountain',view='terrain',selected='tile_16_12',paused=false,speed=1,zoom=1,timer=null;
+const $=id=>document.getElementById(id),rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function makeWorld(){let tiles=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){let edge=x<2||y<2||x>W-3||y>H-3;let t=edge?'sea':['plain','forest','mountain','plain','river'][rand(0,4)];if(Math.random()<.08)t='sea';tiles.push({id:`tile_${x}_${y}`,x,y,terrain:t,qiTier:1,qiAmount:rand(12,45),resources:{spiritStone:rand(50,500),herb:rand(5,80),ore:rand(10,160)},ownerId:null})}
+return {time:{day:1,month:1,year:1,eraIndex:0},stats:{worldQiPercent:84,divineEssence:450,maxDivineEssence:500},map:{width:W,height:H,tiles},qiVeins:[{id:'vein_01',x:16,y:12,potency:100,radius:4,status:'active'}],history:[]}}
+function tile(){let [_,x,y]=selected.split('_');return world.map.tiles[Number(y)*W+Number(x)]}
+function addEvent(type,msg){world.history.unshift({id:'hist_'+Date.now(),year:world.time.year,month:world.time.month,day:world.time.day,era:eras[world.time.eraIndex],type,summary:msg});world.history=world.history.slice(0,40);renderEvents()}
+function renderMap(){const map=$('worldmap');map.innerHTML='';map.style.transform=`scale(${zoom})`;for(const t of world.map.tiles){let b=document.createElement('button');b.className='tile '+t.terrain+(t.id===selected?' selected':'')+(world.qiVeins.some(v=>v.x===t.x&&v.y===t.y)?' vein':'');b.title=`(${t.x},${t.y}) ${terrainNames[t.terrain]} · ${qiNames[t.qiTier]}`;if(view==='qi')b.style.background=`hsl( ${205-(t.qiTier*24)} 65% ${25+t.qiTier*8}% )`;if(view==='territory')b.style.background=t.ownerId?'#986c9c':'#536477';b.onclick=()=>{selected=t.id;applyTool(t);renderMap();renderInspector()};map.appendChild(b)}}
+function applyTool(t){if(tool==='mountain'||tool==='river'||tool==='forest'||tool==='sea'||tool==='plain'){t.terrain=tool;addEvent('terrain',`${terrainNames[tool]}ปรากฏขึ้น ณ พิกัด (${t.x}, ${t.y})`)}else if(tool==='qi'){t.qiTier=Number($('qiTier').value);t.qiAmount=Math.max(t.qiAmount,t.qiTier*20);addEvent('qi',`ปราณพื้นที่ (${t.x}, ${t.y}) เปลี่ยนเป็น${qiNames[t.qiTier]}`)}else if(tool==='vein'){let v=world.qiVeins.find(v=>v.x===t.x&&v.y===t.y);if(!v){v={id:'vein_'+String(world.qiVeins.length+1).padStart(2,'0'),x:t.x,y:t.y,potency:100,radius:4,status:'active'};world.qiVeins.push(v)}addEvent('vein',`วางเส้นชีพจรปราณ ณ (${t.x}, ${t.y})`)}}
+function renderInspector(){let t=tile();$('inspect').innerHTML=`<div class="kv"><span>รหัสพื้นที่</span><b>${t.id}</b></div><div class="kv"><span>พิกัด (X,Y)</span><b>(${t.x}, ${t.y})</b></div><div class="kv"><span>ภูมิประเทศ</span><b>${terrainNames[t.terrain]}</b></div><div class="kv"><span>ระดับปราณ</span><b>${t.qiTier} · ${qiNames[t.qiTier]}</b></div><div class="kv"><span>พลังปราณ</span><b>${t.qiAmount}</b></div><div class="kv"><span>หินปราณ</span><b>${t.resources.spiritStone.toLocaleString()}</b></div><div class="kv"><span>สมุนไพร</span><b>${t.resources.herb.toLocaleString()}</b></div><div class="kv"><span>แร่ศาสตรา</span><b>${t.resources.ore.toLocaleString()}</b></div><div class="kv"><span>ผู้ครอบครอง</span><b>${t.ownerId||'ไม่มี'}</b></div>`;let v=world.qiVeins.find(v=>v.x===t.x&&v.y===t.y);$('veinInfo').textContent=v?`${v.id} · ความเข้มข้น ${v.potency} · รัศมี ${v.radius} · ${v.status==='active'?'ทำงาน':'หยุดทำงาน'}`:'ไม่มีเส้นชีพจรปราณในช่องนี้'}
+function renderEvents(){$('events').innerHTML='';if(!world.history.length){$('events').innerHTML='<div class="event">โลกใบใหม่ถือกำเนิดขึ้นแล้ว</div>';return}world.history.slice(0,20).forEach(e=>{let d=document.createElement('div');d.className='event';d.textContent=`[${e.year}/${e.month}/${e.day}] ${e.summary}`;$('events').appendChild(d)})}
+function render(){let t=world.time;$('date').textContent=`${t.day} / ${t.month} / ${t.year}`;$('era').textContent=eras[t.eraIndex];$('worldqi').textContent=world.stats.worldQiPercent+'%';$('essence').textContent=`${Math.floor(world.stats.divineEssence)} / ${world.stats.maxDivineEssence}`;$('pause').textContent=paused?'▶ เล่น':'Ⅱ หยุด';renderMap();renderInspector();renderEvents()}
+function tick(){let t=world.time;t.day++;if(t.day>30){t.day=1;t.month++;if(t.month>12){t.month=1;t.year++;if(t.year%100===0){t.eraIndex=Math.min(4,t.eraIndex+1);addEvent('era',`โลกเข้าสู่${eras[t.eraIndex]}`)}}}world.stats.divineEssence=Math.min(world.stats.maxDivineEssence,world.stats.divineEssence+.05);world.qiVeins.forEach(v=>{if(v.status==='active'){for(let dy=-v.radius;dy<=v.radius;dy++)for(let dx=-v.radius;dx<=v.radius;dx++){let x=v.x+dx,y=v.y+dy;if(x>=0&&x<W&&y>=0&&y<H&&dx*dx+dy*dy<=v.radius*v.radius){let q=world.map.tiles[y*W+x];q.qiAmount=Math.min(100,q.qiAmount+v.potency*.0005);if(q.qiAmount>q.qiTier*20&&q.qiTier<5)q.qiTier++}}}});if(t.day===1&&t.month===1)addEvent('year',`เริ่มต้นปีที่ ${t.year}`);render()}
+function setTool(v){tool=v;document.querySelectorAll('[data-terrain]').forEach(b=>b.classList.toggle('active',b.dataset.terrain===v));$('paintQi').classList.toggle('active',v==='qi');$('placeVein').classList.toggle('active',v==='vein');}
+document.querySelectorAll('[data-terrain]').forEach(b=>b.onclick=()=>setTool(b.dataset.terrain));
+$('paintQi').onclick=()=>setTool('qi');$('placeVein').onclick=()=>setTool('vein');
+$('eraseVein').onclick=()=>{let t=tile(),n=world.qiVeins.length;world.qiVeins=world.qiVeins.filter(v=>v.x!==t.x||v.y!==t.y);if(n!==world.qiVeins.length)addEvent('vein','ลบเส้นชีพจรปราณที่เลือกแล้ว');render()};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));renderMap()});
+$('pause').onclick=()=>{paused=!paused;updateTimer();$('pause').textContent=paused?'▶ เล่น':'Ⅱ หยุด'};
+$('step').onclick=()=>{tick()};$('speed').onchange=e=>{speed=Number(e.target.value);updateTimer()};
+function updateTimer(){if(timer)clearInterval(timer);timer=setInterval(()=>{if(!paused){for(let i=0;i<speed;i++)tick()}},1000)}
+$('zoomIn').onclick=()=>{zoom=Math.min(1.8,zoom+.1);renderMap()};$('zoomOut').onclick=()=>{zoom=Math.max(.7,zoom-.1);renderMap()};$('centerMap').onclick=()=>{$('mapwrap').scrollTo({left:0,top:0,behavior:'smooth'});zoom=1;renderMap()};
+$('save').onclick=()=>{try{localStorage.setItem('cwc08_save',JSON.stringify(world));toast('บันทึกโลกเรียบร้อยแล้ว')}catch(e){toast('บันทึกไม่สำเร็จ: พื้นที่จัดเก็บอาจไม่เพียงพอ')}};
+$('load').onclick=()=>{try{let s=localStorage.getItem('cwc08_save');if(!s)throw Error();let d=JSON.parse(s);if(!d.map?.tiles||d.map.tiles.length!==W*H||!d.time||!d.qiVeins)throw Error();world=d;addEvent('load','โหลดข้อมูลโลกจากบันทึกสำเร็จ');render()}catch(e){toast('ไม่พบข้อมูลบันทึกที่ถูกต้อง')}};
+$('reset').onclick=()=>{if(confirm('เริ่มโลกใหม่? ข้อมูลโลกปัจจุบันจะถูกแทนที่')){world=makeWorld();selected='tile_16_12';addEvent('birth','โลกใบใหม่ถือกำเนิดขึ้น');render()}};
+function toast(s){let el=$('toast');el.textContent=s;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200)}
+world=makeWorld();addEvent('birth','โลกใบใหม่ถือกำเนิดขึ้น ณ ยุคปฐมกาล');render();updateTimer();
+})();
+</script></body></html>
